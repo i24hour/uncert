@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150" fill="#211e19">
+  <defs>
+    <g id="die" stroke="#241c17" stroke-width="3.2" stroke-linejoin="round">
+      <path fill="#ff7655" d="M-47-23Q-47-29-41-32L-6-49Q0-52 6-49L41-32Q47-29 47-23L0 4Z"/>
+      <path fill="#f0472b" d="M-47-26L0-3V51L-41 31Q-47 28-47 22Z"/>
+      <path fill="#c92e1d" d="M47-26L0-3V51L41 31Q47 28 47 22Z"/>
+    </g>
+    <circle id="p" r="5" fill="#fff9e9"/>
+    <g id="two"><use href="#p" x="-10" y="-13"/><use href="#p" x="10" y="13"/></g>
+    <g id="four"><use href="#two"/><use href="#two" transform="scale(-1 1)"/></g>
+    <path id="star" d="M0-15Q2-2 11 0Q2 2 0 15Q-2 2-11 0Q-2-2 0-15"/>
+  </defs>
+  <use href="#star" x="32" y="87"/>
+  <use href="#star" x="259" y="52"/>
+  <use href="#star" transform="translate(237 106) scale(.6)"/>
+  <use href="#star" transform="translate(134 20) scale(.65)"/>
+  <g fill="none" stroke="#211e19" stroke-linecap="round" stroke-width="3">
+    <path d="M54 52L36 40M65 43L56 28M49 64L36 61M256 81L275 74M257 91L267 92"/>
+    <path d="M129 130q12-4 18-14M134 137q8-2 15-9"/>
+  </g>
+  <g transform="translate(104 87) rotate(-17)">
+    <use href="#die"/>
+    <use href="#p" transform="translate(0 -27) scale(2 1.1)"/>
+    <g transform="matrix(.94 .46 0 1 -23 12)"><use href="#four"/><use href="#p"/></g>
+    <g transform="matrix(.94 -.46 0 1 23 12)"><use href="#two"/><use href="#p"/></g>
+  </g>
+  <g transform="translate(197 58) rotate(20) scale(.87)">
+    <use href="#die"/>
+    <use href="#four" transform="matrix(1 .48 -.85 .43 0 -27)"/>
+    <g transform="matrix(.94 .46 0 1 -23 12)"><use href="#two"/></g>
+    <g transform="matrix(.94 -.46 0 1 23 12)"><use href="#four"/><use href="#p" x="-10"/><use href="#p" x="10"/></g>
+  </g>
+</svg>

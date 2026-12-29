@@ -13,7 +13,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Local data is stored in `.pglite/`.
 
-Sample addresses and a few past winners are seeded on first load and labeled in the UI.
+The pool starts empty. Each distinct address entered before the UTC cutoff has an equal chance every hour, including past winners. This is per address, not per person. The first state request or entry after the cutoff settles outstanding hours using Node’s crypto.randomInt. Demo records are excluded.
 
 ## Persistence
 

@@ -24,10 +24,14 @@ export default function RulesPage() {
           The site never asks for a wallet connection, a signature, a private key, or a
           seed phrase. Those inputs are rejected.
         </li>
-        <li>Each address may enter once. After that it stays in the pool.</li>
+        <li>Each distinct public address gets one chance per hour and stays in the pool
+          even after winning. We do not verify identity or ownership. A person who
+          enters several addresses has several chances.</li>
         <li>
-          Each clock hour, one address from the current pool is selected. Hours follow
-          UTC. If the pool is empty, that hour is skipped.
+          At the top of each UTC hour, the pool closes for that draw. The server
+          uses a secure random number generator to pick one address submitted before
+          the cutoff. With 100 addresses, each has a 1 in 100 chance. Wallet balance,
+          network, entry order and past wins have no influence.
         </li>
         <li>
           The selected address is recorded as the winner of that hour, with a $1 award
@@ -35,8 +39,8 @@ export default function RulesPage() {
           called.
         </li>
         <li>
-          Sample addresses and sample winners are labeled in the pool and in the
-          history so they are not mistaken for visitor entries.
+          Empty hours are skipped. The first visit or entry after the hour triggers
+          any outstanding draws. Demo entries are excluded.
         </li>
       </ol>
       <p>

@@ -1,23 +1,10 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono, Outfit } from "next/font/google";
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/fraunces/wght-italic.css";
+import "@fontsource-variable/outfit";
+import "@fontsource/ibm-plex-mono/400.css";
 import Link from "next/link";
 import "./globals.css";
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-});
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-});
-
-const plex = IBM_Plex_Mono({
-  variable: "--font-plex",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
 
 export const metadata: Metadata = {
   title: "Uncertainty — the hourly draw",
@@ -29,7 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${outfit.variable} ${plex.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="min-h-full">
         <a className="skip-link" href="#main">
@@ -38,18 +25,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="shell">
           <header className="site-header">
             <Link className="brand" href="/">
+              <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="20" height="20" x="2" y="2" rx="5" fill="currentColor" />
+                {[7, 12, 17].map(n => <circle key={n} cx={n} cy={n} r="1.8" fill="white" />)}
+              </svg>
               Uncertainty
             </Link>
-            <nav className="nav" aria-label="Primary">
-              <Link href="/">Draw</Link>
-              <Link href="/rules">Rules</Link>
-            </nav>
+            <Link className="help" href="/rules">How it works</Link>
           </header>
           {children}
-          <footer className="site-footer">
-            <p>Public addresses only. The $1 award is recorded here; no crypto is sent.</p>
-            <Link href="/rules">How the hour works</Link>
-          </footer>
         </div>
       </body>
     </html>

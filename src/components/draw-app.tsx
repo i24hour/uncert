@@ -37,8 +37,6 @@ export function DrawApp({ initialState }: DrawAppProps) {
   }, [loadState]);
 
   const remaining = Math.max(0, new Date(state.nextDrawAt).getTime() - now);
-  const hourMs = 60 * 60 * 1000;
-  const progress = 1 - remaining / hourMs;
   const countdown = useMemo(() => formatCountdown(remaining), [remaining]);
 
   useEffect(() => {
@@ -86,191 +84,77 @@ export function DrawApp({ initialState }: DrawAppProps) {
     }
   }
 
+  const count = state.pool.length;
+  const latest = state.latestWinner;
   return (
-    <main id="main">
-      <section className="hero">
-        <div>
-          <p className="kicker">The hourly draw</p>
-          <h1>Uncertainty</h1>
-          <p className="lede">
-            Submit a public address. When the hour turns, one address in the pool is
-            selected. The $1 award is recorded on this site.
-          </p>
-          <p className="award">
-            <strong>$1</strong>
-            <span>recorded for the hour&apos;s winner</span>
-          </p>
+    <main id="main" className="draw">
+      <div className="dice" aria-hidden="true" />
+      <h1>Pure <em>luck.</em></h1>
+      <p className="lede">Do nothing and still have a chance to win.<br />Enter once for free to join every hourly draw.</p>
+
+      <form onSubmit={onSubmit}>
+        <div className="field">
+          <input
+            required
+            aria-label="Public wallet address"
+            aria-describedby="address-help form-status"
+            placeholder="Paste your public wallet address"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            disabled={pending}
+            value={address}
+            onChange={(event) => {
+              setAddress(event.target.value);
+              setMessage(null);
+            }}
+          />
+          <button disabled={pending}>
+            {pending ? "Entering…" : "Enter draw"}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M4 12h16m-7-7 7 7-7 7"/>
+            </svg>
+          </button>
         </div>
-        <div className="clock-card" aria-labelledby="countdown-label">
-          <HourRing progress={progress} />
-          <p className="clock-time" aria-hidden="true">
-            {countdown}
-          </p>
-          <p className="clock-caption" id="countdown-label">
-            until the next selection
-          </p>
-          <p className="fineprint">
-            Next hour closes {formatHour(state.nextDrawAt, "UTC")}. Draws follow the UTC
-            clock hour.
-          </p>
-          <p className="sr-only" aria-live="polite">
-            {liveCountdown(remaining)}
-          </p>
-        </div>
+        <p role="status" id="form-status" className={message?.kind}>{message?.text}</p>
+        <p id="address-help">Bitcoin, Ethereum or Solana · Public addresses only</p>
+      </form>
+
+      <dl className="stats">
+        <div><dt>Next draw</dt><dd role="timer">{countdown}</dd></div>
+        <div><dt>Entries</dt><dd>{count}</dd></div>
+        <div><dt>Odds per entry</dt><dd>{count ? `1 in ${count}` : "—"}</dd></div>
+      </dl>
+      <p className="note">$1 recorded for each winner. No money is sent.</p>
+
+      <section aria-label="Draw details">
+        <details>
+          <summary>Winners <span>{latest?.truncated ?? "No winners yet"}</span></summary>
+          {!latest && <p>The first winner will appear here after a draw with entries.</p>}
+          <ul>
+            {state.history.map(winner => (
+              <li key={winner.hourStart}>
+                <span>{formatHour(winner.drawnAt, "UTC")} · {chainLabel(winner.chain)}</span>
+                <code>{winner.address}</code>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <details>
+          <summary>Entry pool <span>{count} {count === 1 ? "address" : "addresses"}</span></summary>
+          {!count && <p>Be the first to enter. Empty draws are skipped.</p>}
+          <ul>
+            {state.pool.map(entry => (
+              <li key={entry.id}><span>{chainLabel(entry.chain)}</span><code>{entry.address}</code></li>
+            ))}
+          </ul>
+        </details>
       </section>
-
-      <div className="stack">
-        <section className="panel" aria-labelledby="enter-heading">
-          <h2 id="enter-heading">Enter a public address</h2>
-          <p className="muted">
-            Bitcoin, Ethereum, or Solana. Never a wallet connection, signature, private
-            key, or seed phrase.
-          </p>
-          <form onSubmit={onSubmit}>
-            <label htmlFor="address">Public address</label>
-            <div className="field-row">
-              <input
-                id="address"
-                name="address"
-                type="text"
-                autoComplete="off"
-                spellCheck={false}
-                inputMode="text"
-                placeholder="bc1…  0x…  or a Solana address"
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                aria-describedby="address-help form-status"
-              />
-              <button type="submit" disabled={pending}>
-                {pending ? "Entering…" : "Enter the pool"}
-              </button>
-            </div>
-            <p id="address-help" className="fineprint">
-              One entry per address. Sample addresses already in the pool are labeled.
-            </p>
-            <p
-              id="form-status"
-              className={`status ${message?.kind ?? ""}`}
-              role="status"
-              aria-live="polite"
-            >
-              {message?.text ?? ""}
-            </p>
-          </form>
-        </section>
-
-        <div className="grid-2">
-          <section className="panel" aria-labelledby="winner-heading">
-            <h2 id="winner-heading">Latest winner</h2>
-            {state.latestWinner ? (
-              <div className="winner-block">
-                <p className="winner-address">{state.latestWinner.truncated}</p>
-                <p className="muted">
-                  {chainLabel(state.latestWinner.chain)} ·{" "}
-                  {formatHour(state.latestWinner.hourStart, "UTC")}
-                </p>
-                <p className="meta">
-                  <span className="pill">$1 recorded</span>
-                  {state.latestWinner.isSample ? (
-                    <span className="pill sample">Sample</span>
-                  ) : null}
-                </p>
-                <p className="fineprint">Full address: {state.latestWinner.address}</p>
-              </div>
-            ) : (
-              <p className="empty">No hour has produced a winner yet.</p>
-            )}
-          </section>
-
-          <section className="panel" aria-labelledby="pool-heading">
-            <h2 id="pool-heading">Current pool</h2>
-            <p className="muted">
-              {state.pool.length === 0
-                ? "The pool is empty."
-                : `${state.pool.length} address${state.pool.length === 1 ? "" : "es"} waiting.`}
-            </p>
-            {state.pool.length === 0 ? (
-              <p className="empty">
-                If nobody enters before the hour turns, that hour is skipped.
-              </p>
-            ) : (
-              <ul className="list">
-                {state.pool.map((entry) => (
-                  <li key={entry.id}>
-                    <span className="pool-address" title={entry.address}>
-                      {entry.truncated}
-                    </span>
-                    <span className="meta">
-                      <span className="pill">{chainLabel(entry.chain)}</span>
-                      {entry.isSample ? <span className="pill sample">Sample</span> : null}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-
-        <section className="panel" aria-labelledby="history-heading">
-          <h2 id="history-heading">Past hourly winners</h2>
-          {state.history.length === 0 ? (
-            <p className="empty">No winners have been recorded yet.</p>
-          ) : (
-            <ul className="list">
-              {state.history.map((winner) => (
-                <li key={winner.hourStart}>
-                  <span>
-                    <span className="history-address" title={winner.address}>
-                      {winner.truncated}
-                    </span>
-                    <span className="muted">
-                      {" "}
-                      · {formatHour(winner.hourStart, "UTC")}
-                    </span>
-                  </span>
-                  <span className="meta">
-                    <span className="pill">{chainLabel(winner.chain)}</span>
-                    <span className="pill">$1 recorded</span>
-                    {winner.isSample ? <span className="pill sample">Sample</span> : null}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
     </main>
-  );
-}
-
-function HourRing({ progress }: { progress: number }) {
-  const radius = 46;
-  const circumference = 2 * Math.PI * radius;
-  const clamped = Math.min(1, Math.max(0, progress));
-  return (
-    <svg className="clock-ring" viewBox="0 0 120 120" aria-hidden="true" overflow="hidden">
-      <circle className="clock-ring-track" cx="60" cy="60" r={radius} />
-      <circle
-        className="clock-ring-progress"
-        cx="60"
-        cy="60"
-        r={radius}
-        strokeDasharray={circumference}
-        strokeDashoffset={circumference * (1 - clamped)}
-      />
-    </svg>
   );
 }
 
 function formatCountdown(ms: number): string {
   const total = Math.ceil(ms / 1000);
-  const minutes = Math.floor(total / 60);
-  const seconds = total % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
-
-function liveCountdown(ms: number): string {
-  const minutes = Math.max(0, Math.ceil(ms / 60000));
-  if (minutes <= 1) return "Less than a minute until the next selection.";
-  return `${minutes} minutes until the next selection.`;
+  return [Math.floor(total / 60), total % 60].map(n => String(n).padStart(2, "0")).join(":");
 }
