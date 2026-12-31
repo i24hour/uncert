@@ -24,14 +24,16 @@ export default function RulesPage() {
           The site never asks for a wallet connection, a signature, a private key, or a
           seed phrase. Those inputs are rejected.
         </li>
-        <li>Each distinct public address gets one chance per hour and stays in the pool
-          even after winning. We do not verify identity or ownership. A person who
+        <li>Each distinct public address gets one chance per hour and can win once
+          every 24 hours. After a win it sits out the next 23 draws, then rejoins
+          automatically. We do not verify identity or ownership. A person who
           enters several addresses has several chances.</li>
         <li>
           The first draw is at midnight on 5 January 2027, India time (IST). Early entries count. Draws repeat every hour on the hour. The server
           uses a secure random number generator to pick one address submitted before
-          the cutoff. With 100 addresses, each has a 1 in 100 chance. Wallet balance,
-          network, entry order and past wins have no influence.
+          the cutoff that has not won in the last 24 hours. With 100 eligible addresses,
+          each has a 1 in 100 chance. Wallet balance, network and entry order have no
+          influence.
         </li>
         <li>
           The selected address is recorded as the winner of that hour, with a $1 award
@@ -39,7 +41,7 @@ export default function RulesPage() {
           called.
         </li>
         <li>
-          Empty hours are skipped. The first visit or entry after the hour triggers
+          Hours with no eligible address are skipped. The first visit or entry after the hour triggers
           any outstanding draws. Demo entries are excluded.
         </li>
       </ol>

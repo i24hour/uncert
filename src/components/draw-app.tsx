@@ -74,7 +74,7 @@ export function DrawApp({ initialState }: DrawAppProps) {
       setAddress("");
       setMessage({
         kind: "ok",
-        text: "Address entered. It stays in the pool for every future hour.",
+        text: "Address entered. It stays in the pool and can win once every 24 hours.",
       });
     } catch {
       setMessage({
@@ -137,9 +137,9 @@ export function DrawApp({ initialState }: DrawAppProps) {
       <dl className={launching ? "stats early" : "stats"}>
         {!launching && <div><dt>Next draw</dt><dd role="timer">{countdown}</dd></div>}
         <div><dt>Entries</dt><dd>{count}</dd></div>
-        <div><dt>Odds per entry</dt><dd>{count ? `1 in ${count}` : "—"}</dd></div>
+        <div><dt>Odds per entry</dt><dd>{state.eligibleCount ? `1 in ${state.eligibleCount}` : "—"}</dd></div>
       </dl>
-      <p className="note">$1 recorded for each winner. No money is sent.</p>
+      <p className="note">Each address can win once every 24 hours. $1 recorded for each winner. No money is sent.</p>
 
       <section aria-label="Draw details">
         <details>

@@ -23,6 +23,8 @@ export type DrawState = {
   currentHourStart: string;
   nextDrawAt: string;
   pool: PoolEntry[];
+  /** Entries that can win the next draw: the pool minus addresses that won in the last 24 hours. */
+  eligibleCount: number;
   latestWinner: Winner | null;
   history: Winner[];
   skippedHours: number;
