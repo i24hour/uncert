@@ -159,7 +159,7 @@ function toWinner(row: DrawRow): Winner {
     hourStart: asIso(row.hour_start),
     address,
     truncated: truncateAddress(address),
-    chain: row.winner_chain ?? "evm",
+    chain: row.winner_chain ?? "bnb",
     isSample: Boolean(row.winner_is_sample || row.is_sample),
     drawnAt: asIso(row.drawn_at),
   };

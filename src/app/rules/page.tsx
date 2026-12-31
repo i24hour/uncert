@@ -17,8 +17,8 @@ export default function RulesPage() {
       </p>
       <ol>
         <li>
-          Entry is a public address only. Bitcoin, Ethereum and other EVM chains, and
-          Solana are accepted.
+          Entry is a public address only. Only BNB Chain, TRON and Solana are accepted.
+          Enter a 0x address only if you use it on BNB Chain.
         </li>
         <li>
           The site never asks for a wallet connection, a signature, a private key, or a
