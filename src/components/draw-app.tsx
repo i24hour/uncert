@@ -61,7 +61,7 @@ export function DrawApp({ initialState }: DrawAppProps) {
       const response = await fetch("/api/entries", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...Object.fromEntries(fields), chain }),
+        body: JSON.stringify({ ...Object.fromEntries(fields), address: fields.get("wallet"), chain }),
       });
       const payload = (await response.json()) as {
         error?: string;
@@ -126,18 +126,22 @@ export function DrawApp({ initialState }: DrawAppProps) {
           ))}
         </fieldset>
         <div className="wallet-row">
-          <input ref={wallet} name="address" required autoComplete="off" autoCapitalize="none"
+          <input ref={wallet} name="wallet" required autoComplete="off" autoCapitalize="none"
             spellCheck={false} placeholder="Paste your public wallet address" maxLength={120}
             aria-label="Public wallet address" aria-controls="entry-contact"
             disabled={pending}
             onFocus={() => { setExpanded(true); setMessage(null); }}
           />
-          {!expanded && (
-            <button type="button" aria-controls="entry-contact" aria-expanded={false}
-              onClick={() => wallet.current?.focus()}>
-              {launching ? "Enter early" : "Enter draw"} <span aria-hidden="true">→</span>
-            </button>
-          )}
+          <button type={expanded ? "submit" : "button"} disabled={pending}
+            aria-controls="entry-contact" aria-expanded={expanded}
+            onClick={event => {
+              if (!expanded) {
+                event.preventDefault();
+                wallet.current?.focus();
+              }
+            }}>
+            {pending ? "Saving…" : "Submit address"} <span aria-hidden="true">→</span>
+          </button>
         </div>
         <div id="entry-contact" hidden={!expanded}>
           <fieldset disabled={!expanded || pending}>
@@ -153,7 +157,6 @@ export function DrawApp({ initialState }: DrawAppProps) {
           </fieldset>
           <p className="privacy">Your wallet address and network are public. We store your name and contact details privately with your entry.</p>
           <p role="alert" className="error">{message?.kind === "error" && message.text}</p>
-          <button type="submit" disabled={pending}>{pending ? "Saving…" : "Submit entry"}</button>
         </div>
         <p role="status" className="ok">{message?.kind === "ok" && message.text}</p>
         <p id="address-help">Public addresses only · One entry per address across all networks</p>

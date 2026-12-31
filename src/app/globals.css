@@ -155,10 +155,11 @@ code { display: block; overflow-wrap: anywhere; font: 14px "IBM Plex Mono", mono
   align-items: center;
   padding: 7px;
   border: 1px solid #d6d1c6;
-  border-radius: 40px;
+  border-radius: 12px;
   background: white;
   box-shadow: 0 4px 0 #211e1909, 0 8px 22px #211e1906;
 }
+.wallet-row button { border-radius: 8px; }
 .wallet-row input { min-width: 0; flex: 1; padding: 15px 16px; outline: none; }
 .wallet-row:focus-within {
   border-color: var(--red);
@@ -181,11 +182,9 @@ code { display: block; overflow-wrap: anywhere; font: 14px "IBM Plex Mono", mono
 }
 #entry-contact .privacy { color: var(--muted); font-size: 14px; margin: 16px 0; }
 #entry-contact .error:not(:empty) { margin-bottom: 12px; }
-#entry-contact button[type=submit] { width: 100%; }
 @media (max-width: 540px) {
-  .wallet-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 0; border: none; background: none; box-shadow: none; }
-  .wallet-row input { border: 1px solid #d6d1c6; background: white; border-radius: 32px; }
-  .wallet-row:focus-within { box-shadow: none; }
-  .wallet-row input:focus { border-color: var(--red); box-shadow: 0 0 0 3px #df3e2220; }
+  .wallet-row { padding: 5px; }
+  .wallet-row input { padding: 12px 7px; }
+  .wallet-row button { padding: 12px 10px; font-size: 14px; gap: 4px; }
   #entry-contact fieldset { grid-template-columns: minmax(0, 1fr); }
 }
