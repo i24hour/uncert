@@ -136,3 +136,21 @@ code { display: block; overflow-wrap: anywhere; font: 14px "IBM Plex Mono", mono
 .stats.early { grid-template-columns: repeat(2, 1fr); max-width: 380px; margin: auto; }
 .draw:has(.launch) { padding-top: 0; }
 .draw:has(.launch) .dice { height: 100px; }
+
+.networks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.networks li {
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-weight: 550;
+}
+.networks span { font-weight: 400; }

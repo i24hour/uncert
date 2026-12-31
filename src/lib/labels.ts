@@ -2,10 +2,10 @@ import type { Chain } from "./types";
 
 export function chainLabel(chain: Chain): string {
   switch (chain) {
-    case "bitcoin":
-      return "Bitcoin";
-    case "evm":
-      return "Ethereum";
+    case "bnb":
+      return "BNB Chain";
+    case "tron":
+      return "TRON";
     case "solana":
       return "Solana";
     default: {

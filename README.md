@@ -1,6 +1,6 @@
 # Uncertainty
 
-A public hourly draw. Visitors submit a Bitcoin, Ethereum, or Solana public address. Each clock hour, one address in the pool is selected and a $1 award is recorded on the site.
+A public hourly draw. Visitors submit a BNB Chain, TRON or Solana public address. Each clock hour, one address in the pool is selected and a $1 award is recorded on the site.
 
 No wallet connection, signature, private key, or seed phrase is requested. No cryptocurrency is sent.
 

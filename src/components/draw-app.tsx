@@ -112,7 +112,7 @@ export function DrawApp({ initialState }: DrawAppProps) {
             required
             aria-label="Public wallet address"
             aria-describedby="address-help form-status"
-            placeholder="Paste your public wallet address"
+            placeholder="Paste your wallet address"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -131,7 +131,14 @@ export function DrawApp({ initialState }: DrawAppProps) {
           </button>
         </div>
         <p role="status" id="form-status" className={message?.kind}>{message?.text}</p>
-        <p id="address-help">Bitcoin, Ethereum or Solana · Public addresses only</p>
+        <div id="address-help">
+          <p>We accept only these networks:</p>
+          <ul className="networks">
+            <li>BNB Chain <span>0x…</span></li>
+            <li>TRON <span>T…</span></li>
+            <li>Solana</li>
+          </ul>
+        </div>
       </form>
 
       <dl className={launching ? "stats early" : "stats"}>

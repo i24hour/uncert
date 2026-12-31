@@ -14,7 +14,7 @@ test("an address can win only once in any 24 hours", async () => {
     const add = (address: string, at: string, sample = false) =>
       db.query(
         `insert into entries (address, address_normalized, chain, is_sample, submitted_at)
-         values ($1, $1, 'evm', $2, $3)`,
+         values ($1, $1, 'bnb', $2, $3)`,
         [address, sample, at],
       );
     const eligible = async (n: number) =>

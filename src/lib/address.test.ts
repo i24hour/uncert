@@ -4,20 +4,32 @@ import { inspectAddress } from "./address.ts";
 
 describe("inspectAddress", () => {
   it("accepts common public addresses", () => {
-    const btc = inspectAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa");
-    assert.equal(btc.ok, true);
-    if (btc.ok) assert.equal(btc.chain, "bitcoin");
+    const bnb = inspectAddress("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
+    assert.equal(bnb.ok, true);
+    if (bnb.ok) {
+      assert.equal(bnb.chain, "bnb");
+      assert.equal(bnb.normalized, "0xd8da6bf26964af9d7eed9e03e53415d37aa96045");
+    }
 
-    const bech = inspectAddress("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq");
-    assert.equal(bech.ok, true);
-
-    const evm = inspectAddress("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
-    assert.equal(evm.ok, true);
-    if (evm.ok) assert.equal(evm.normalized, "0xd8da6bf26964af9d7eed9e03e53415d37aa96045");
+    const tron = inspectAddress("TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t");
+    assert.equal(tron.ok, true);
+    if (tron.ok) assert.equal(tron.chain, "tron");
 
     const sol = inspectAddress("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
     assert.equal(sol.ok, true);
     if (sol.ok) assert.equal(sol.chain, "solana");
+  });
+
+  it("rejects other networks and mistyped TRON addresses", () => {
+    for (const address of [
+      "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+      "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy",
+      "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+      "LM2WMpR1Rp6j3Sa59cMXMs1SPzj9eXpGc1",
+      "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6u",
+    ]) {
+      assert.equal(inspectAddress(address).ok, false, address);
+    }
   });
 
   it("rejects secrets and junk", () => {
