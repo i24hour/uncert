@@ -2,7 +2,7 @@ import { pickWinner } from "./winner";
 import { truncateAddress } from "./address";
 import { sql } from "./db";
 import { ELIGIBLE_ENTRIES_SQL } from "./eligible";
-import { addHours, iso, utcHourStart } from "./hours";
+import { addHours, FIRST_DRAW, FIRST_DRAW_MS, iso, roundStart } from "./hours";
 import type { Chain, DrawState, PoolEntry, Winner } from "./types";
 
 type EntryRow = {
@@ -24,10 +24,9 @@ type DrawRow = {
 };
 
 export async function getDrawState(): Promise<DrawState> {
-  await settleCompletedHours();
-
   const now = new Date();
-  const currentHourStart = utcHourStart(now);
+  await settleCompletedHours(now);
+  const currentHourStart = roundStart(now);
   const nextDrawAt = addHours(currentHourStart, 1);
 
   const poolRows = await sql<EntryRow>(
@@ -42,12 +41,14 @@ export async function getDrawState(): Promise<DrawState> {
   const winnerRows = await sql<DrawRow>(
     `select hour_start, winner_address, winner_chain, winner_is_sample, skipped, is_sample, drawn_at
      from draws
-     where skipped = false and is_sample = false and winner_is_sample = false and winner_address is not null
+     where drawn_at >= $1 and skipped = false and is_sample = false and winner_is_sample = false and winner_address is not null
      order by hour_start desc
      limit 24`,
+    [FIRST_DRAW],
   );
   const skipped = await sql<{ count: string | number }>(
-    `select count(*)::int as count from draws where skipped = true`,
+    `select count(*)::int as count from draws where drawn_at >= $1 and skipped = true`,
+    [FIRST_DRAW],
   );
 
   const history = winnerRows.map(toWinner);
@@ -85,22 +86,23 @@ export class DuplicateAddressError extends Error {
   }
 }
 
-async function settleCompletedHours(): Promise<void> {
-  const now = new Date();
-  const currentHour = utcHourStart(now);
+async function settleCompletedHours(now = new Date()): Promise<void> {
+  if (now.getTime() < FIRST_DRAW_MS) return;
+  const currentHour = roundStart(now);
   const last = await sql<{ hour_start: Date | string }>(
-    `select hour_start from draws order by hour_start desc limit 1`,
+    `select hour_start from draws where drawn_at >= $1 order by hour_start desc limit 1`,
+    [FIRST_DRAW],
   );
 
   let nextHour: Date;
   if (last[0]) {
-    nextHour = addHours(utcHourStart(new Date(last[0].hour_start)), 1);
+    nextHour = addHours(roundStart(new Date(last[0].hour_start)), 1);
   } else {
     const firstEntry = await sql<{ submitted_at: Date | string }>(
       `select submitted_at from entries where is_sample = false order by submitted_at asc limit 1`,
     );
     if (!firstEntry[0]) return;
-    nextHour = utcHourStart(new Date(firstEntry[0].submitted_at));
+    nextHour = roundStart(new Date(firstEntry[0].submitted_at));
   }
 
   while (nextHour.getTime() < currentHour.getTime()) {
