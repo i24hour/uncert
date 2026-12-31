@@ -1,4 +1,4 @@
-export type Chain = "bitcoin" | "evm" | "solana";
+export type Chain = "bnb" | "tron" | "ethereum" | "solana";
 
 export type PoolEntry = {
   id: number;

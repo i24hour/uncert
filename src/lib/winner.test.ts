@@ -13,7 +13,7 @@ test("a single eligible address is always picked", () => {
 });
 
 test("each possible roll maps to exactly one address across networks", () => {
-  const pool = Object.freeze(["bitcoin", "ethereum", "solana"]);
+  const pool = Object.freeze(["bnb", "tron", "ethereum", "solana"]);
   const winners = pool.map((_, index) =>
     pickWinner(pool, (size) => {
       assert.equal(size, pool.length);

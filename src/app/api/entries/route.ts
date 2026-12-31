@@ -16,7 +16,8 @@ export async function POST(request: Request) {
       ? body.address
       : "";
 
-  const checked = inspectAddress(address);
+  const chain = body && typeof body === "object" && "chain" in body ? body.chain : null;
+  const checked = inspectAddress(address, chain);
   if (!checked.ok) {
     return Response.json({ error: checked.error }, { status: 400 });
   }

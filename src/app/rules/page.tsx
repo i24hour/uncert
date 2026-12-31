@@ -17,8 +17,9 @@ export default function RulesPage() {
       </p>
       <ol>
         <li>
-          Entry is a public address only. Bitcoin, Ethereum and other EVM chains, and
-          Solana are accepted.
+          Choose BNB Smart Chain (BNB), TRON, Solana (SOL) or Ethereum and enter
+          a public address. Ethereum and BNB Smart Chain both use 0x addresses.
+          Choose the network you use. The same address can enter only once across networks.
         </li>
         <li>
           The site never asks for a wallet connection, a signature, a private key, or a

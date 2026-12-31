@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FIRST_DRAW, FIRST_DRAW_MS, launchCountdown } from "@/lib/hours";
 import { chainLabel, formatHour } from "@/lib/labels";
-import type { DrawState } from "@/lib/types";
+import type { Chain, DrawState } from "@/lib/types";
 
 type DrawAppProps = {
   initialState: DrawState;
@@ -11,6 +11,7 @@ type DrawAppProps = {
 
 export function DrawApp({ initialState }: DrawAppProps) {
   const [state, setState] = useState(initialState);
+  const [chain, setChain] = useState<Chain | null>(null);
   const [address, setAddress] = useState("");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(
@@ -50,13 +51,14 @@ export function DrawApp({ initialState }: DrawAppProps) {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!chain) return;
     setPending(true);
     setMessage(null);
     try {
       const response = await fetch("/api/entries", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ address }),
+        body: JSON.stringify({ address, chain }),
       });
       const payload = (await response.json()) as {
         error?: string;
@@ -74,7 +76,7 @@ export function DrawApp({ initialState }: DrawAppProps) {
       setAddress("");
       setMessage({
         kind: "ok",
-        text: "Address entered. It stays in the pool and can win once every 24 hours.",
+        text: `${chainLabel(chain)} address entered. You’re in the draw.`,
       });
     } catch {
       setMessage({
@@ -107,6 +109,18 @@ export function DrawApp({ initialState }: DrawAppProps) {
       )}
 
       <form onSubmit={onSubmit}>
+        <fieldset className="networks" disabled={pending}>
+          <legend>Choose your network</legend>
+          {(["bnb", "tron", "solana", "ethereum"] as const).map(network => (
+            <label key={network}>
+              <input type="radio" name="chain" value={network} required
+                checked={chain === network}
+                onChange={() => { setChain(network); setMessage(null); }}
+              />
+              {chainLabel(network)}
+            </label>
+          ))}
+        </fieldset>
         <div className="field">
           <input
             required
@@ -131,7 +145,7 @@ export function DrawApp({ initialState }: DrawAppProps) {
           </button>
         </div>
         <p role="status" id="form-status" className={message?.kind}>{message?.text}</p>
-        <p id="address-help">Bitcoin, Ethereum or Solana · Public addresses only</p>
+        <p id="address-help">Public addresses only · One entry per address across all networks</p>
       </form>
 
       <dl className={launching ? "stats early" : "stats"}>

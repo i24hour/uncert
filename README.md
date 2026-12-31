@@ -1,6 +1,6 @@
 # Uncertainty
 
-A public hourly draw. Visitors submit a Bitcoin, Ethereum, or Solana public address. Each clock hour, one address in the pool is selected and a $1 award is recorded on the site.
+A public hourly draw. Visitors submit a BNB Smart Chain, TRON, Solana, or Ethereum public address. Each clock hour, one address in the pool is selected and a $1 award is recorded on the site.
 
 No wallet connection, signature, private key, or seed phrase is requested. No cryptocurrency is sent.
 
@@ -16,5 +16,7 @@ Open [http://localhost:3000](http://localhost:3000). Local data is stored in `.p
 Early entries are open. The first draw is 5 January 2027 at midnight IST (4 January at 18:30 UTC), followed by hourly draws. Each distinct address entered before the hourly cutoff has an equal chance every hour, except that an address can win only once in any 24 hours: after a win it sits out the next 23 draws. An hour with no eligible address is skipped. This is per address, not per person. The first state request or entry after the cutoff settles outstanding hours using Node’s crypto.randomInt. Demo records are excluded.
 
 ## Persistence
+
+Each entry stores its public address and selected network in `entries.address` and `entries.chain` (bnb, tron, solana, ethereum). Legacy evm rows count as Ethereum. Bitcoin rows remain stored but are excluded from the pool.
 
 `cursor-app.json` declares Postgres. The app uses `DATABASE_URL` when it is set, and PGlite otherwise.

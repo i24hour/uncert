@@ -1,14 +1,14 @@
 import { pickWinner } from "./winner";
 import { truncateAddress } from "./address";
 import { sql } from "./db";
-import { ELIGIBLE_ENTRIES_SQL } from "./eligible";
+import { ACTIVE_CHAINS_SQL, ELIGIBLE_ENTRIES_SQL } from "./eligible";
 import { addHours, FIRST_DRAW, FIRST_DRAW_MS, iso, roundStart } from "./hours";
 import type { Chain, DrawState, PoolEntry, Winner } from "./types";
 
 type EntryRow = {
   id: number;
   address: string;
-  chain: Chain;
+  chain: Chain | "evm";
   is_sample: boolean;
   submitted_at: Date | string;
 };
@@ -16,7 +16,7 @@ type EntryRow = {
 type DrawRow = {
   hour_start: Date | string;
   winner_address: string | null;
-  winner_chain: Chain | null;
+  winner_chain: Chain | "evm" | null;
   winner_is_sample: boolean;
   skipped: boolean;
   is_sample: boolean;
@@ -31,7 +31,7 @@ export async function getDrawState(): Promise<DrawState> {
 
   const poolRows = await sql<EntryRow>(
     `select id, address, chain, is_sample, submitted_at
-     from entries where is_sample = false
+     from entries where is_sample = false and chain in ${ACTIVE_CHAINS_SQL}
      order by submitted_at desc, id desc`,
   );
   const eligible = await sql<{ count: number }>(
@@ -99,7 +99,7 @@ async function settleCompletedHours(now = new Date()): Promise<void> {
     nextHour = addHours(roundStart(new Date(last[0].hour_start)), 1);
   } else {
     const firstEntry = await sql<{ submitted_at: Date | string }>(
-      `select submitted_at from entries where is_sample = false order by submitted_at asc limit 1`,
+      `select submitted_at from entries where is_sample = false and chain in ${ACTIVE_CHAINS_SQL} order by submitted_at asc limit 1`,
     );
     if (!firstEntry[0]) return;
     nextHour = roundStart(new Date(firstEntry[0].submitted_at));
@@ -135,7 +135,7 @@ async function settleHour(hourStart: Date): Promise<void> {
       hourStart.toISOString(),
       winner.id,
       winner.address,
-      winner.chain,
+      winner.chain === "evm" ? "ethereum" : winner.chain,
       winner.is_sample,
       hourEnd.toISOString(),
     ],
@@ -147,7 +147,7 @@ function toPoolEntry(row: EntryRow): PoolEntry {
     id: Number(row.id),
     address: row.address,
     truncated: truncateAddress(row.address),
-    chain: row.chain,
+    chain: row.chain === "evm" ? "ethereum" : row.chain,
     isSample: Boolean(row.is_sample),
     submittedAt: asIso(row.submitted_at),
   };
@@ -159,7 +159,7 @@ function toWinner(row: DrawRow): Winner {
     hourStart: asIso(row.hour_start),
     address,
     truncated: truncateAddress(address),
-    chain: row.winner_chain ?? "evm",
+    chain: row.winner_chain === "evm" ? "ethereum" : row.winner_chain ?? "ethereum",
     isSample: Boolean(row.winner_is_sample || row.is_sample),
     drawnAt: asIso(row.drawn_at),
   };

@@ -11,11 +11,11 @@ test("an address can win only once in any 24 hours", async () => {
   const db = new PGlite();
   try {
     await db.exec(await readFile(new URL("../../migrations/001_init.sql", import.meta.url), "utf8"));
-    const add = (address: string, at: string, sample = false) =>
+    const add = (address: string, at: string, sample = false, chain = "evm") =>
       db.query(
         `insert into entries (address, address_normalized, chain, is_sample, submitted_at)
-         values ($1, $1, 'evm', $2, $3)`,
-        [address, sample, at],
+         values ($1, $1, $4, $2, $3)`,
+        [address, sample, at, chain],
       );
     const eligible = async (n: number) =>
       (await db.query<{ address: string }>(ELIGIBLE_ENTRIES_SQL, [hour(n)])).rows.map((r) => r.address);
@@ -24,6 +24,7 @@ test("an address can win only once in any 24 hours", async () => {
     await add("b", hour(-1));
     await add("late", hour(1));
     await add("demo", hour(-1), true);
+    await add("legacy-btc", hour(-1), false, "bitcoin");
 
     assert.deepEqual(await eligible(0), ["a", "b"]);
 

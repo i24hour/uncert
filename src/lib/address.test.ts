@@ -1,35 +1,31 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import test from "node:test";
 import { inspectAddress } from "./address.ts";
 
-describe("inspectAddress", () => {
-  it("accepts common public addresses", () => {
-    const btc = inspectAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa");
-    assert.equal(btc.ok, true);
-    if (btc.ok) assert.equal(btc.chain, "bitcoin");
+const hex = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045";
+const tron = "TJRabPrwbZy45sbavfcjinPJC18kjpRTv8";
+const sol = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 
-    const bech = inspectAddress("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq");
-    assert.equal(bech.ok, true);
+test("preserves the selected network and normalizes only hex addresses", () => {
+  for (const [address, chain] of [[hex, "bnb"], [hex, "ethereum"], [tron, "tron"], [sol, "solana"]]) {
+    assert.deepEqual(inspectAddress(address, chain), {
+      ok: true, address, chain, normalized: address === hex ? hex.toLowerCase() : address,
+    });
+  }
+});
 
-    const evm = inspectAddress("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
-    assert.equal(evm.ok, true);
-    if (evm.ok) assert.equal(evm.normalized, "0xd8da6bf26964af9d7eed9e03e53415d37aa96045");
+test("rejects unsupported networks, bad TRON checksums and mismatched addresses", () => {
+  assert.equal(inspectAddress(hex, undefined).ok, false);
+  assert.equal(inspectAddress(hex, "evm").ok, false);
+  assert.equal(inspectAddress("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", "bitcoin").ok, false);
+  assert.equal(inspectAddress(tron.slice(0,-1) + "9", "tron").ok, false);
+  assert.equal(inspectAddress(sol, "tron").ok, false);
+  assert.equal(inspectAddress(tron, "solana").ok, false);
+  assert.equal(inspectAddress(hex, "solana").ok, false);
+});
 
-    const sol = inspectAddress("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
-    assert.equal(sol.ok, true);
-    if (sol.ok) assert.equal(sol.chain, "solana");
-  });
-
-  it("rejects secrets and junk", () => {
-    assert.equal(
-      inspectAddress("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about").ok,
-      false,
-    );
-    assert.equal(
-      inspectAddress("0x4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318").ok,
-      false,
-    );
-    assert.equal(inspectAddress("not-an-address").ok, false);
-    assert.equal(inspectAddress("").ok, false);
-  });
+test("rejects secrets and junk", () => {
+  for (const input of ["abandon ".repeat(11) + "about", "0x" + "a".repeat(64), "not-an-address", ""]) {
+    assert.equal(inspectAddress(input, "ethereum").ok, false);
+  }
 });

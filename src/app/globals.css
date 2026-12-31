@@ -136,3 +136,28 @@ code { display: block; overflow-wrap: anywhere; font: 14px "IBM Plex Mono", mono
 .stats.early { grid-template-columns: repeat(2, 1fr); max-width: 380px; margin: auto; }
 .draw:has(.launch) { padding-top: 0; }
 .draw:has(.launch) .dice { height: 100px; }
+
+.networks {
+  display: grid;
+  grid-template-columns: 1.45fr .8fr 1.2fr 1fr;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.networks legend { margin: 0 auto 10px; font-weight: 550; }
+.networks label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 1px solid #cec8bc;
+  border-radius: 24px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.networks input { flex: none; padding: 0; accent-color: #bc3019; }
+.networks label:has(:checked) { border-color: #bc3019; background: #ffe9e1; }
+.networks label:focus-within { outline: 2px solid #bc3019; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .networks { grid-template-columns: 1fr 1fr; }
+}
