@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { keccak_256 } from "@noble/hashes/sha3.js";
 import type { Chain } from "./types";
 
 const BASE58 =
@@ -76,6 +77,12 @@ export function inspectAddress(raw: string, chain: unknown): AddressCheck {
 
   if (chain === "ethereum" || chain === "bnb") {
     if (/^0x[0-9a-fA-F]{40}$/.test(input)) {
+      if (!hexChecksumValid(input)) {
+        return {
+          ok: false,
+          error: "That address looks mistyped. Copy it from your wallet and paste it again.",
+        };
+      }
       return { ok: true, address: input, normalized: input.toLowerCase(), chain };
     }
     return { ok: false, error: "Enter a 0x address with 40 hexadecimal characters." };
@@ -91,6 +98,16 @@ export function inspectAddress(raw: string, chain: unknown): AddressCheck {
     return parseSolana(input) ?? { ok: false, error: "Enter a valid Solana address." };
   }
   return { ok: false, error: "Choose BNB Smart Chain, TRON, Solana or Ethereum." };
+}
+
+// EIP-55: the letter case of a mixed-case 0x address encodes a checksum. All-lowercase and all-uppercase
+// addresses carry none, so they are accepted as they are.
+function hexChecksumValid(address: string): boolean {
+  const hex = address.slice(2);
+  const lower = hex.toLowerCase();
+  if (hex === lower || hex === hex.toUpperCase()) return true;
+  const hash = Buffer.from(keccak_256(Buffer.from(lower, "ascii"))).toString("hex");
+  return [...lower].every((char, i) => hex[i] === (parseInt(hash[i]!, 16) >= 8 ? char.toUpperCase() : char));
 }
 
 function looksLikeHexPrivateKey(input: string): boolean {

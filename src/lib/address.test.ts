@@ -24,6 +24,25 @@ test("rejects unsupported networks, bad TRON checksums and mismatched addresses"
   assert.equal(inspectAddress(hex, "solana").ok, false);
 });
 
+test("rejects mistyped mixed-case 0x addresses and accepts those without a checksum", () => {
+  // Published EIP-55 examples.
+  const valid = [
+    "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+    "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359",
+    "0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB",
+    "0xD1220A0cf47c7B9Be7A2E6BA89F429762e7b9aDb",
+  ];
+  for (const chain of ["bnb", "ethereum"]) {
+    for (const address of valid) {
+      assert.equal(inspectAddress(address, chain).ok, true, address);
+      assert.equal(inspectAddress(address.toLowerCase(), chain).ok, true);
+      assert.equal(inspectAddress("0x" + address.slice(2).toUpperCase(), chain).ok, true);
+    }
+    assert.equal(inspectAddress("0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAee", chain).ok, false);
+    assert.equal(inspectAddress("0x5AAeb6053F3E94C9b9A09f33669435E7Ef1BeAed", chain).ok, false);
+  }
+});
+
 test("rejects secrets and junk", () => {
   for (const input of ["abandon ".repeat(11) + "about", "0x" + "a".repeat(64), "not-an-address", ""]) {
     assert.equal(inspectAddress(input, "ethereum").ok, false);
