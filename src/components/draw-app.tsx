@@ -80,7 +80,7 @@ export function DrawApp({ initialState }: DrawAppProps) {
       setChain(null);
       setMessage({
         kind: "ok",
-        text: `${chainLabel(chain)} address entered. You’re in the draw.`,
+        text: "Address saved.",
       });
     } catch {
       setMessage({
@@ -162,10 +162,9 @@ export function DrawApp({ initialState }: DrawAppProps) {
         <p id="address-help">Public addresses only · One entry per address across all networks</p>
       </form>
 
-      <dl className={launching ? "stats early" : "stats"}>
+      <dl className="stats">
         {!launching && <div><dt>Next draw</dt><dd role="timer">{countdown}</dd></div>}
         <div><dt>Entries</dt><dd>{count}</dd></div>
-        <div><dt>Odds per entry</dt><dd>{state.eligibleCount ? `1 in ${state.eligibleCount}` : "—"}</dd></div>
       </dl>
       <p className="note">Each address can win once every 24 hours. $1 recorded for each winner. No money is sent.</p>
 
