@@ -12,7 +12,7 @@ type DrawAppProps = {
 export function DrawApp({ initialState }: DrawAppProps) {
   const [state, setState] = useState(initialState);
   const [chain, setChain] = useState<Chain | null>(null);
-  const [address, setAddress] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(
     null,
@@ -51,14 +51,16 @@ export function DrawApp({ initialState }: DrawAppProps) {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!chain) return;
+    if (!chain || pending) return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     setPending(true);
     setMessage(null);
     try {
       const response = await fetch("/api/entries", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ address, chain }),
+        body: JSON.stringify({ ...Object.fromEntries(fields), chain }),
       });
       const payload = (await response.json()) as {
         error?: string;
@@ -69,11 +71,11 @@ export function DrawApp({ initialState }: DrawAppProps) {
           kind: "error",
           text: payload.error ?? "That address could not be entered.",
         });
-        if (response.status === 400) setAddress("");
         return;
       }
       if (payload.state) setState(payload.state);
-      setAddress("");
+      form.reset();
+      dialog.current?.close();
       setMessage({
         kind: "ok",
         text: `${chainLabel(chain)} address entered. You’re in the draw.`,
@@ -108,7 +110,7 @@ export function DrawApp({ initialState }: DrawAppProps) {
         </section>
       )}
 
-      <form onSubmit={onSubmit}>
+      <div className="entry-area">
         <fieldset className="networks" disabled={pending}>
           <legend>Choose your network</legend>
           {(["bnb", "tron", "solana", "ethereum"] as const).map(network => (
@@ -121,32 +123,52 @@ export function DrawApp({ initialState }: DrawAppProps) {
             </label>
           ))}
         </fieldset>
-        <div className="field">
-          <input
-            required
-            aria-label="Public wallet address"
-            aria-describedby="address-help form-status"
-            placeholder="Paste your public wallet address"
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            disabled={pending}
-            value={address}
-            onChange={(event) => {
-              setAddress(event.target.value);
-              setMessage(null);
-            }}
-          />
-          <button disabled={pending}>
-            {pending ? "Entering…" : launching ? "Enter early" : "Enter draw"}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M4 12h16m-7-7 7 7-7 7"/>
-            </svg>
-          </button>
-        </div>
-        <p role="status" id="form-status" className={message?.kind}>{message?.text}</p>
+        <button type="button" className="entry-trigger" aria-haspopup="dialog"
+          onClick={() => { setMessage(null); dialog.current?.showModal(); }}>
+          <span>Paste your public wallet address</span>
+          <strong>{launching ? "Enter early" : "Enter draw"} <span aria-hidden="true">→</span></strong>
+        </button>
+        <p role="status" className="ok">{message?.kind === "ok" && message.text}</p>
         <p id="address-help">Public addresses only · One entry per address across all networks</p>
-      </form>
+      </div>
+
+      <dialog ref={dialog} aria-labelledby="entry-title" onCancel={event => {
+        if (pending) event.preventDefault();
+      }}>
+        <form onSubmit={onSubmit} method="post">
+          <div className="dialog-head">
+            <h2 id="entry-title">Enter the draw</h2>
+            <button type="button" aria-label="Close" disabled={pending}
+              onClick={() => dialog.current?.close()}>×</button>
+          </div>
+          <fieldset disabled={pending}>
+            <label>Network
+              <select required value={chain ?? ""} onChange={event => setChain(event.target.value as Chain)}>
+                <option value="" disabled>Choose a network</option>
+                {(["bnb", "tron", "solana", "ethereum"] as const).map(network => (
+                  <option key={network} value={network}>{chainLabel(network)}</option>
+                ))}
+              </select>
+            </label>
+            <label>Public wallet address
+              <input name="address" required autoComplete="off" autoCapitalize="none"
+                spellCheck={false} placeholder="Paste your public address" maxLength={120} />
+            </label>
+            <label>Name
+              <input name="name" required autoComplete="name" maxLength={100} />
+            </label>
+            <label>Email
+              <input name="email" type="email" required autoComplete="email" maxLength={254} />
+            </label>
+            <label>Phone number (optional)
+              <input name="phone" type="tel" autoComplete="tel" maxLength={30} />
+            </label>
+          </fieldset>
+          <p className="privacy">Your wallet address and network are public. We store your name and contact details privately with your entry.</p>
+          <p role="alert" className="error">{message?.kind === "error" && message.text}</p>
+          <button type="submit" disabled={pending}>{pending ? "Saving…" : "Submit entry"}</button>
+        </form>
+      </dialog>
 
       <dl className={launching ? "stats early" : "stats"}>
         {!launching && <div><dt>Next draw</dt><dd role="timer">{countdown}</dd></div>}

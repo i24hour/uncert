@@ -1,3 +1,4 @@
+import { inspectContact } from "@/lib/contact";
 import { inspectAddress } from "@/lib/address";
 import { addEntry, DuplicateAddressError, getDrawState } from "@/lib/draw";
 
@@ -22,15 +23,23 @@ export async function POST(request: Request) {
     return Response.json({ error: checked.error }, { status: 400 });
   }
 
+  const details = inspectContact(body);
+  if ("error" in details) {
+    return Response.json({ error: details.error }, { status: 400 });
+  }
+  if (process.env.VERCEL && !process.env.DATABASE_URL?.trim()) {
+    return Response.json({ error: "Registration is temporarily unavailable." }, { status: 503 });
+  }
+
   try {
-    await addEntry(checked.address, checked.chain, checked.normalized);
+    await addEntry(checked.address, checked.chain, checked.normalized, details.contact);
     const state = await getDrawState();
     return Response.json({ ok: true, chain: checked.chain, state });
   } catch (error) {
     if (error instanceof DuplicateAddressError) {
       return Response.json({ error: error.message }, { status: 409 });
     }
-    console.error(error);
+    console.error("Entry registration failed");
     return Response.json({ error: "Could not save that address." }, { status: 500 });
   }
 }

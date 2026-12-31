@@ -1,3 +1,4 @@
+import type { Contact } from "./contact";
 import { pickWinner } from "./winner";
 import { truncateAddress } from "./address";
 import { sql } from "./db";
@@ -64,17 +65,18 @@ export async function getDrawState(): Promise<DrawState> {
   };
 }
 
-export async function addEntry(address: string, chain: Chain, normalized: string): Promise<void> {
+export async function addEntry(address: string, chain: Chain, normalized: string, contact: Contact): Promise<void> {
   await settleCompletedHours();
   const inserted = await sql(
-    `insert into entries (address, address_normalized, chain, is_sample)
-     values ($1, $2, $3, false)
+    `insert into entries (address, address_normalized, chain, is_sample, name, email, phone)
+     values ($1, $2, $3, false, $4, $5, $6)
      on conflict (address_normalized) do update
        set address = excluded.address, chain = excluded.chain,
+           name = excluded.name, email = excluded.email, phone = excluded.phone,
            submitted_at = excluded.submitted_at, is_sample = false
        where entries.is_sample
      returning id`,
-    [address, normalized, chain],
+    [address, normalized, chain, contact.name, contact.email, contact.phone],
   );
   if (!inserted.length) throw new DuplicateAddressError();
 }

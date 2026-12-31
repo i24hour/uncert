@@ -22,6 +22,11 @@ export default function RulesPage() {
           Choose the network you use. The same address can enter only once across networks.
         </li>
         <li>
+          Your name and email are required for new entries. Phone is optional.
+          Your wallet address and network appear publicly. Your name, email and phone
+          are stored with your entry and excluded from the public lists.
+        </li>
+        <li>
           The site never asks for a wallet connection, a signature, a private key, or a
           seed phrase. Those inputs are rejected.
         </li>
