@@ -6,7 +6,7 @@ test("empty hours skip selection", () => {
   assert.equal(pickWinner([], () => assert.fail("unexpected roll")), null);
 });
 
-test("one address can win consecutive hours", () => {
+test("a single eligible address is always picked", () => {
   const pool = ["only entry"];
   assert.equal(pickWinner(pool), pool[0]);
   assert.equal(pickWinner(pool), pool[0]);

@@ -1,6 +1,7 @@
 import { pickWinner } from "./winner";
 import { truncateAddress } from "./address";
 import { sql } from "./db";
+import { ELIGIBLE_ENTRIES_SQL } from "./eligible";
 import { addHours, iso, utcHourStart } from "./hours";
 import type { Chain, DrawState, PoolEntry, Winner } from "./types";
 
@@ -34,6 +35,10 @@ export async function getDrawState(): Promise<DrawState> {
      from entries where is_sample = false
      order by submitted_at desc, id desc`,
   );
+  const eligible = await sql<{ count: number }>(
+    `select count(*)::int as count from (${ELIGIBLE_ENTRIES_SQL}) eligible`,
+    [iso(currentHourStart)],
+  );
   const winnerRows = await sql<DrawRow>(
     `select hour_start, winner_address, winner_chain, winner_is_sample, skipped, is_sample, drawn_at
      from draws
@@ -51,6 +56,7 @@ export async function getDrawState(): Promise<DrawState> {
     currentHourStart: iso(currentHourStart),
     nextDrawAt: iso(nextDrawAt),
     pool: poolRows.map(toPoolEntry),
+    eligibleCount: Number(eligible[0]?.count ?? 0),
     latestWinner: history[0] ?? null,
     history,
     skippedHours: Number(skipped[0]?.count ?? 0),
@@ -105,13 +111,7 @@ async function settleCompletedHours(): Promise<void> {
 
 async function settleHour(hourStart: Date): Promise<void> {
   const hourEnd = addHours(hourStart, 1);
-  const eligible = await sql<EntryRow>(
-    `select id, address, chain, is_sample, submitted_at
-     from entries
-     where is_sample = false and submitted_at < $1
-     order by id`,
-    [hourEnd.toISOString()],
-  );
+  const eligible = await sql<EntryRow>(ELIGIBLE_ENTRIES_SQL, [hourStart.toISOString()]);
 
   const winner = pickWinner(eligible);
   if (winner === null) {

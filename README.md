@@ -13,7 +13,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Local data is stored in `.pglite/`.
 
-The pool starts empty. Each distinct address entered before the UTC cutoff has an equal chance every hour, including past winners. This is per address, not per person. The first state request or entry after the cutoff settles outstanding hours using Node’s crypto.randomInt. Demo records are excluded.
+The pool starts empty. Each distinct address entered before the UTC cutoff has an equal chance every hour, except that an address can win only once in any 24 hours: after a win it sits out the next 23 draws. An hour with no eligible address is skipped. This is per address, not per person. The first state request or entry after the cutoff settles outstanding hours using Node’s crypto.randomInt. Demo records are excluded.
 
 ## Persistence
 
