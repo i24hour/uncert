@@ -29,3 +29,17 @@ test("rejects secrets and junk", () => {
     assert.equal(inspectAddress(input, "ethereum").ok, false);
   }
 });
+
+test("unsupported addresses fail on every selectable network", () => {
+  for (const address of [
+    "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+    "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy",
+    "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+    "LM2WMpR1Rp6j3Sa59cMXMs1SPzj9eXpGc1",
+    "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6u",
+  ]) {
+    for (const network of ["bnb", "ethereum", "solana", "tron"]) {
+      assert.equal(inspectAddress(address, network).ok, false, address);
+    }
+  }
+});
