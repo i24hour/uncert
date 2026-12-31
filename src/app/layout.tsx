@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/fraunces/wght-italic.css";
@@ -7,9 +8,8 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Uncertainty — the hourly draw",
-  description:
-    "Submit a public crypto address. Each hour, one address is selected and a $1 award is recorded on this site.",
+  metadataBase: new URL(siteUrl),
+  applicationName: "Uncertainty",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

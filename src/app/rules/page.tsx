@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Rules — Uncertainty",
-  description: "How entry, the hourly draw, and the recorded $1 award work.",
-};
+export const metadata = pageMetadata(
+  "/rules",
+  "Hourly Draw Rules and Eligibility | Uncertainty",
+  "Learn how to enter Uncertainty, which wallet networks are supported, how winners are selected and how the 24-hour limit works.",
+);
 
 export default function RulesPage() {
   return (
