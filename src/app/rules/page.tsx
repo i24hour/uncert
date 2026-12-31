@@ -28,7 +28,7 @@ export default function RulesPage() {
           even after winning. We do not verify identity or ownership. A person who
           enters several addresses has several chances.</li>
         <li>
-          At the top of each UTC hour, the pool closes for that draw. The server
+          The first draw is at midnight on 5 January 2027, India time (IST). Early entries count. Draws repeat every hour on the hour. The server
           uses a secure random number generator to pick one address submitted before
           the cutoff. With 100 addresses, each has a 1 in 100 chance. Wallet balance,
           network, entry order and past wins have no influence.

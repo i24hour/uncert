@@ -13,7 +13,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). Local data is stored in `.pglite/`.
 
-The pool starts empty. Each distinct address entered before the UTC cutoff has an equal chance every hour, including past winners. This is per address, not per person. The first state request or entry after the cutoff settles outstanding hours using Node’s crypto.randomInt. Demo records are excluded.
+Early entries are open. The first draw is 5 January 2027 at midnight IST (4 January at 18:30 UTC), followed by hourly draws. Each distinct address entered before the hourly cutoff has an equal chance every hour, including past winners. This is per address, not per person. The first state request or entry after the cutoff settles outstanding hours using Node’s crypto.randomInt. Demo records are excluded.
 
 ## Persistence
 

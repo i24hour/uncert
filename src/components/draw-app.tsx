@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FIRST_DRAW, FIRST_DRAW_MS, launchCountdown } from "@/lib/hours";
 import { chainLabel, formatHour } from "@/lib/labels";
 import type { DrawState } from "@/lib/types";
 
@@ -26,7 +27,8 @@ export function DrawApp({ initialState }: DrawAppProps) {
   }, []);
 
   useEffect(() => {
-    const tick = window.setInterval(() => setNow(Date.now()), 250);
+    const offset = Date.parse(state.now) - Date.now();
+    const tick = window.setInterval(() => setNow(Date.now() + offset), 250);
     const refresh = window.setInterval(() => {
       void loadState();
     }, 20000);
@@ -34,7 +36,7 @@ export function DrawApp({ initialState }: DrawAppProps) {
       window.clearInterval(tick);
       window.clearInterval(refresh);
     };
-  }, [loadState]);
+  }, [loadState, state.now]);
 
   const remaining = Math.max(0, new Date(state.nextDrawAt).getTime() - now);
   const countdown = useMemo(() => formatCountdown(remaining), [remaining]);
@@ -84,6 +86,7 @@ export function DrawApp({ initialState }: DrawAppProps) {
     }
   }
 
+  const launching = Date.parse(state.now) < FIRST_DRAW_MS;
   const count = state.pool.length;
   const latest = state.latestWinner;
   return (
@@ -91,6 +94,17 @@ export function DrawApp({ initialState }: DrawAppProps) {
       <div className="dice" aria-hidden="true" />
       <h1>Pure <em>luck.</em></h1>
       <p className="lede">Do nothing and still have a chance to win.<br />Enter once for free to join every hourly draw.</p>
+
+      {launching && (
+        <section className="launch" aria-label="Event countdown">
+          <p>First draw · <time dateTime={FIRST_DRAW}>5 Jan 2027 · 12:00 AM IST</time></p>
+          <div role="timer" aria-label="Time until the first draw">
+            {launchCountdown(remaining).map((value, i) => (
+              <div key={i}>{value}<span>{["Days", "Hours", "Minutes", "Seconds"][i]}</span></div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <form onSubmit={onSubmit}>
         <div className="field">
@@ -110,7 +124,7 @@ export function DrawApp({ initialState }: DrawAppProps) {
             }}
           />
           <button disabled={pending}>
-            {pending ? "Entering…" : "Enter draw"}
+            {pending ? "Entering…" : launching ? "Enter early" : "Enter draw"}
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M4 12h16m-7-7 7 7-7 7"/>
             </svg>
@@ -120,8 +134,8 @@ export function DrawApp({ initialState }: DrawAppProps) {
         <p id="address-help">Bitcoin, Ethereum or Solana · Public addresses only</p>
       </form>
 
-      <dl className="stats">
-        <div><dt>Next draw</dt><dd role="timer">{countdown}</dd></div>
+      <dl className={launching ? "stats early" : "stats"}>
+        {!launching && <div><dt>Next draw</dt><dd role="timer">{countdown}</dd></div>}
         <div><dt>Entries</dt><dd>{count}</dd></div>
         <div><dt>Odds per entry</dt><dd>{count ? `1 in ${count}` : "—"}</dd></div>
       </dl>
@@ -134,7 +148,7 @@ export function DrawApp({ initialState }: DrawAppProps) {
           <ul>
             {state.history.map(winner => (
               <li key={winner.hourStart}>
-                <span>{formatHour(winner.drawnAt, "UTC")} · {chainLabel(winner.chain)}</span>
+                <span>{formatHour(winner.drawnAt, "Asia/Kolkata")} · {chainLabel(winner.chain)}</span>
                 <code>{winner.address}</code>
               </li>
             ))}
