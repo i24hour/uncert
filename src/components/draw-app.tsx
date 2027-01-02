@@ -11,9 +11,10 @@ import type { Chain, DrawState } from "@/lib/types";
 
 type DrawAppProps = {
   initialState: DrawState;
+  user: { name: string; email: string } | null;
 };
 
-export function DrawApp({ initialState }: DrawAppProps) {
+export function DrawApp({ initialState, user }: DrawAppProps) {
   const [state, setState] = useState(initialState);
   const [chain, setChain] = useState<Chain | null>(null);
   const [registeredCode, setRegisteredCode] = useState<string | null>(null);
@@ -170,10 +171,10 @@ export function DrawApp({ initialState }: DrawAppProps) {
         <div id="entry-contact" hidden={!expanded}>
           <fieldset disabled={!expanded || pending}>
             <label>Name
-              <input name="name" required autoComplete="name" maxLength={100} />
+              <input name="name" defaultValue={user?.name} required autoComplete="name" maxLength={100} />
             </label>
             <label>Email
-              <input name="email" type="email" required autoComplete="email" maxLength={254} />
+              <input name="email" defaultValue={user?.email} type="email" required autoComplete="email" maxLength={254} />
             </label>
             <label>Phone number (optional)
               <input name="phone" type="tel" autoComplete="tel" maxLength={30} />

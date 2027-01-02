@@ -211,3 +211,18 @@ code { display: block; overflow-wrap: anywhere; font: 14px "IBM Plex Mono", mono
   .site-nav a { font-size: 13px; }
   .brand { font-size: 18px; }
 }
+
+.site-header:has(.login) { gap: 20px; flex-wrap: wrap; }
+.site-header:has(.login) .site-nav { margin-left: auto; }
+.login { padding: 8px 18px; font-size: 15px; }
+.account { display: grid; justify-items: center; gap: 22px; text-align: center; padding-top: 6vh; overflow-wrap: anywhere; }
+.account h1 { font-size: clamp(44px, 9vw, 76px); }
+.account p { color: var(--muted); }
+.account-entry { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 16px; width: 100%; }
+.account-entry:hover { border-color: var(--red); }
+.account-entry span { display: block; font-size: 14px; }
+.account button { background: transparent; color: var(--ink); text-decoration: underline; padding: 6px; }
+@media (max-width: 560px) {
+  .site-header:has(.login) { gap: 12px; }
+  .site-header:has(.login) .site-nav { order: 3; width: 100%; justify-content: center; gap: 24px; }
+}

@@ -1,3 +1,4 @@
+import { clientId, currentUser } from "@/lib/session";
 import { siteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import "@fontsource-variable/fraunces";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   applicationName: "Uncertainty",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link className="help" href="/profiles">Profiles</Link>
               <Link className="help" href="/rules">How it works</Link>
             </nav>
+            {clientId && <Link className="button login" href="/account">{await currentUser() ? "Account" : "Sign in"}</Link>}
           </header>
           {children}
         </div>

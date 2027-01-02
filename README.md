@@ -38,3 +38,11 @@ select e.name, r.address, r.chain, r.referral_count
 from referral_totals r join entries e on e.id = r.id
 order by r.referral_count desc, r.id;
 ```
+
+## Optional Google sign-in
+
+In [Google Auth Platform](https://console.cloud.google.com/auth/clients), create a Web application client. Add `https://www.uncert.in` and `https://uncert.in` as authorized JavaScript origins. Use `http://localhost:3000` for development. Publish the consent screen for public use when ready.
+
+Set `GOOGLE_CLIENT_ID` to the web client ID in Vercel Production and redeploy. For local development use `.env.local`. The Google Identity Services popup requires no client secret or redirect URI. Leaving the ID unset hides the sign-in link and preserves guest entry.
+
+The server verifies Google tokens and creates a seven-day session with an opaque HTTP-only cookie. Sign-out revokes it. Gmail and Workspace users see read-only public profiles matching their verified email. Anyone can supply an email on a guest entry, so this match must never authorize wallet changes or payouts.
