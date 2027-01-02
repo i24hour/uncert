@@ -14,6 +14,16 @@
 .profiles li a { display: flex; gap: 16px; align-items: center; padding: 18px 4px; }
 .profiles li a:hover, .profiles li a:focus-visible { background: #fff0e6; outline-offset: -2px; }
 .profiles li strong { display: block; font: 550 22px var(--serif); }
+.profiles li .you-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffe9e1;
+  color: #a22e1a;
+  font: 600 12px/1.4 "Outfit Variable", sans-serif;
+}
 .profiles li a > span { margin-left: auto; font-size: 25px; color: var(--red); }
 .profiles .avatar { width: 54px; flex-shrink: 0; }
 .profiles article {

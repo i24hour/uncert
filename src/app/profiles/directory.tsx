@@ -6,7 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { chainLabel } from "@/lib/labels";
 import type { PoolEntry } from "@/lib/types";
 
-export function Directory({ entries }: { entries: PoolEntry[] }) {
+export function Directory({ entries, myEntryIds }: { entries: PoolEntry[]; myEntryIds: number[] }) {
   const [search, setSearch] = useState("");
   const query = search.trim();
   const matches = entries.filter(entry =>
@@ -27,7 +27,10 @@ export function Directory({ entries }: { entries: PoolEntry[] }) {
             <Link href={`/profiles/${entry.id}`} prefetch={false}>
               <Avatar code={entry.referralCode} />
               <div>
-                <strong>Player #{entry.id}</strong>
+                <strong>
+                  Player #{entry.id}
+                  {myEntryIds.includes(entry.id) && <span className="you-badge">You</span>}
+                </strong>
                 <span>{entry.truncated} · {chainLabel(entry.chain)}</span>
               </div>
               <span aria-hidden="true">→</span>

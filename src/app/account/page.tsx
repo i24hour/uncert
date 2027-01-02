@@ -1,8 +1,7 @@
 import { EntryForm } from "@/components/entry-form";
 import Link from "next/link";
-import { sql } from "@/lib/db";
+import { getEntriesByEmail } from "@/lib/draw";
 import { clientId, currentUser } from "@/lib/session";
-import { ACTIVE_CHAINS_SQL } from "@/lib/eligible";
 import { GoogleLogin, Logout } from "./actions";
 
 export const metadata = { title: "Account | Uncertainty", robots: { index: false } };
@@ -20,9 +19,7 @@ export default async function Account() {
       <Link className="help" href="/">Continue as guest</Link>
     </main>
   );
-  const entries = await sql<{ id: number; address: string }>(
-    `select id, address from entries where lower(email) = lower($1)
-      and not is_sample and chain in ${ACTIVE_CHAINS_SQL} order by id desc`, [user.email]);
+  const entries = await getEntriesByEmail(user.email);
   return (
     <main id="main" className="account">
       <h1 dir="auto">{user.name.trim() || user.email.split("@")[0]}</h1>

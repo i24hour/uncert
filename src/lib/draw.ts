@@ -27,6 +27,14 @@ type DrawRow = {
   drawn_at: Date | string;
 };
 
+export function getEntriesByEmail(email: string) {
+  return sql<{ id: number; address: string }>(
+    `select id, address from entries where lower(email) = lower($1)
+      and not is_sample and chain in ${ACTIVE_CHAINS_SQL} order by id desc`,
+    [email],
+  );
+}
+
 export async function getPool(id: number | null = null): Promise<PoolEntry[]> {
   const poolRows = await sql<PoolRow>(
     `select e.id, e.address, e.chain, e.is_sample, e.submitted_at,
