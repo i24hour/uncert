@@ -187,3 +187,19 @@ code { display: block; overflow-wrap: anywhere; font: 14px "IBM Plex Mono", mono
   .wallet-row button { padding: 12px 10px; font-size: 14px; gap: 4px; }
   #entry-contact fieldset { grid-template-columns: minmax(0, 1fr); }
 }
+
+.referrals { border-bottom: 1px solid var(--line); margin: 0 auto 26px; }
+.referrals summary span { color: #ad301b; }
+.referrals input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cec8bc;
+  border-radius: 10px;
+  background: white;
+}
+.referrals button { padding: 11px 18px; border-radius: 10px; }
+.referrals form button, .ref-actions { margin: 12px 0 16px; }
+.ref-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ref-actions button:nth-child(2) { background: #b7351c; }
+.ref-actions button:last-child { padding: 6px; color: var(--ink); background: none; text-decoration: underline; }
+.referrals [role=status]:empty { display: none; }

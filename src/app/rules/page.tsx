@@ -31,6 +31,11 @@ export default function RulesPage() {
           The site never asks for a wallet connection, a signature, a private key, or a
           seed phrase. Those inputs are rejected.
         </li>
+        <li>
+          Every registered wallet has a public referral link and count. Share the link
+          to get credit when a new wallet registers in the same browser tab. Clicks and
+          repeat registrations do not count. Referrals never change the draw.
+        </li>
         <li>Each distinct public address gets one chance per hour and can win once
           every 24 hours. After a win it sits out the next 23 draws, then rejoins
           automatically. We do not verify identity or ownership. A person who

@@ -2,6 +2,8 @@ export type Chain = "bnb" | "tron" | "ethereum" | "solana";
 
 export type PoolEntry = {
   id: number;
+  referralCode: string;
+  referralCount: number;
   address: string;
   truncated: string;
   chain: Chain;

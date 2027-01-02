@@ -20,3 +20,21 @@ Early entries are open. The first draw is 5 January 2027 at midnight IST (4 Janu
 Each entry stores its public address and selected network in `entries.address` and `entries.chain` (bnb, tron, solana, ethereum). Legacy evm rows count as Ethereum. Bitcoin rows remain stored but are excluded from the pool.
 
 `cursor-app.json` declares Postgres. The app uses `DATABASE_URL` when it is set, and PGlite otherwise.
+
+## Referrals
+
+Each existing and new wallet has its own public link. Open **Invite friends** to
+retrieve it with a registered address. The most recent well-formed `?ref=` link
+is remembered in that tab until successful registration. Invalid or unknown codes
+give no credit. The database records the direct inviter in `entries.referred_by`.
+Totals count new wallet registrations, not clicks or verified people. One person
+can register more than one wallet. Referral totals have no effect on winner selection.
+
+Run this read-only report in Neon to see who brought in registrations, including
+wallets with zero referrals. Names are only available in the database.
+
+```sql
+select e.name, r.address, r.chain, r.referral_count
+from referral_totals r join entries e on e.id = r.id
+order by r.referral_count desc, r.id;
+```

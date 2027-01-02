@@ -2,6 +2,8 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FIRST_DRAW, FIRST_DRAW_MS, launchCountdown } from "@/lib/hours";
+import { ReferralPanel } from "./referral-panel";
+import { referralCode } from "@/lib/referrals";
 import { chainLabel, formatHour } from "@/lib/labels";
 import type { Chain, DrawState } from "@/lib/types";
 
@@ -12,6 +14,17 @@ type DrawAppProps = {
 export function DrawApp({ initialState }: DrawAppProps) {
   const [state, setState] = useState(initialState);
   const [chain, setChain] = useState<Chain | null>(null);
+  const [registeredCode, setRegisteredCode] = useState<string | null>(null);
+  const inviter = useRef<string | null>(null);
+  useEffect(() => {
+    const code = referralCode(new URLSearchParams(window.location.search).get("ref"));
+    inviter.current = code;
+    try {
+      if (code) sessionStorage.setItem("uncert.invite", code);
+      else inviter.current = referralCode(sessionStorage.getItem("uncert.invite"));
+    } catch { /* The URL still works when storage is disabled. */ }
+  }, []);
+
   const wallet = useRef<HTMLInputElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [pending, setPending] = useState(false);
@@ -61,11 +74,12 @@ export function DrawApp({ initialState }: DrawAppProps) {
       const response = await fetch("/api/entries", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...Object.fromEntries(fields), address: fields.get("wallet"), chain }),
+        body: JSON.stringify({ ...Object.fromEntries(fields), address: fields.get("wallet"), chain, ref: inviter.current }),
       });
       const payload = (await response.json()) as {
         error?: string;
         state?: DrawState;
+        referralCode?: string;
       };
       if (!response.ok) {
         setMessage({
@@ -75,6 +89,14 @@ export function DrawApp({ initialState }: DrawAppProps) {
         return;
       }
       if (payload.state) setState(payload.state);
+      setRegisteredCode(payload.referralCode ?? null);
+      inviter.current = null;
+      try { sessionStorage.removeItem("uncert.invite"); } catch { /* Storage is optional. */ }
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("ref")) {
+        url.searchParams.delete("ref");
+        window.history.replaceState(null, "", url);
+      }
       form.reset();
       setExpanded(false);
       setChain(null);
@@ -161,6 +183,8 @@ export function DrawApp({ initialState }: DrawAppProps) {
         <p role="status" className="ok">{message?.kind === "ok" && message.text}</p>
         <p id="address-help">Public addresses only · One entry per address across all networks</p>
       </form>
+
+      <ReferralPanel key={registeredCode} pool={state.pool} registeredCode={registeredCode} />
 
       <dl className="stats">
         {!launching && <div><dt>Next draw</dt><dd role="timer">{countdown}</dd></div>}

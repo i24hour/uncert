@@ -1,3 +1,4 @@
+import { referralCode } from "@/lib/referrals";
 import { inspectContact } from "@/lib/contact";
 import { inspectAddress } from "@/lib/address";
 import { addEntry, DuplicateAddressError, getDrawState } from "@/lib/draw";
@@ -32,9 +33,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    await addEntry(checked.address, checked.chain, checked.normalized, details.contact);
+    const ref = body && typeof body === "object" && "ref" in body ? referralCode(body.ref) : null;
+    const code = await addEntry(checked.address, checked.chain, checked.normalized, details.contact, ref);
     const state = await getDrawState();
-    return Response.json({ ok: true, chain: checked.chain, state });
+    return Response.json({ ok: true, chain: checked.chain, referralCode: code, state });
   } catch (error) {
     if (error instanceof DuplicateAddressError) {
       return Response.json({ error: error.message }, { status: 409 });

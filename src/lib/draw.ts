@@ -1,3 +1,4 @@
+import { REGISTER_SQL } from "./registration";
 import type { Contact } from "./contact";
 import { pickWinner } from "./winner";
 import { truncateAddress } from "./address";
@@ -13,6 +14,8 @@ type EntryRow = {
   is_sample: boolean;
   submitted_at: Date | string;
 };
+
+type PoolRow = EntryRow & { referral_code: string; referral_count: number };
 
 type DrawRow = {
   hour_start: Date | string;
@@ -30,10 +33,12 @@ export async function getDrawState(): Promise<DrawState> {
   const currentHourStart = roundStart(now);
   const nextDrawAt = addHours(currentHourStart, 1);
 
-  const poolRows = await sql<EntryRow>(
-    `select id, address, chain, is_sample, submitted_at
-     from entries where is_sample = false and chain in ${ACTIVE_CHAINS_SQL}
-     order by submitted_at desc, id desc`,
+  const poolRows = await sql<PoolRow>(
+    `select e.id, e.address, e.chain, e.is_sample, e.submitted_at,
+            r.referral_code, r.referral_count
+     from entries e join referral_totals r on r.id = e.id
+     where e.chain in ${ACTIVE_CHAINS_SQL}
+     order by e.submitted_at desc, e.id desc`,
   );
   const eligible = await sql<{ count: number }>(
     `select count(*)::int as count from (${ELIGIBLE_ENTRIES_SQL}) eligible`,
@@ -65,20 +70,15 @@ export async function getDrawState(): Promise<DrawState> {
   };
 }
 
-export async function addEntry(address: string, chain: Chain, normalized: string, contact: Contact): Promise<void> {
+export async function addEntry(
+  address: string, chain: Chain, normalized: string, contact: Contact, ref: string | null,
+): Promise<string> {
   await settleCompletedHours();
-  const inserted = await sql(
-    `insert into entries (address, address_normalized, chain, is_sample, name, email, phone)
-     values ($1, $2, $3, false, $4, $5, $6)
-     on conflict (address_normalized) do update
-       set address = excluded.address, chain = excluded.chain,
-           name = excluded.name, email = excluded.email, phone = excluded.phone,
-           submitted_at = excluded.submitted_at, is_sample = false
-       where entries.is_sample
-     returning id`,
-    [address, normalized, chain, contact.name, contact.email, contact.phone],
-  );
+  const inserted = await sql<{ referral_code: string }>(REGISTER_SQL, [
+    address, normalized, chain, contact.name, contact.email, contact.phone, ref,
+  ]);
   if (!inserted.length) throw new DuplicateAddressError();
+  return inserted[0].referral_code;
 }
 
 export class DuplicateAddressError extends Error {
@@ -144,9 +144,11 @@ async function settleHour(hourStart: Date): Promise<void> {
   );
 }
 
-function toPoolEntry(row: EntryRow): PoolEntry {
+function toPoolEntry(row: PoolRow): PoolEntry {
   return {
     id: Number(row.id),
+    referralCode: row.referral_code,
+    referralCount: row.referral_count,
     address: row.address,
     truncated: truncateAddress(row.address),
     chain: row.chain === "evm" ? "ethereum" : row.chain,
