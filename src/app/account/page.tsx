@@ -1,8 +1,10 @@
 import { EntryForm } from "@/components/entry-form";
 import Link from "next/link";
 import { getEntriesByEmail } from "@/lib/draw";
-import { clientId, currentUser } from "@/lib/session";
+import { clientId, currentUser, loginEnabled } from "@/lib/session";
+import { emailEnabled } from "@/lib/mailer";
 import { GoogleLogin, Logout } from "./actions";
+import { EmailLogin } from "./email-login";
 
 export const metadata = { title: "Account | Uncertainty", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -12,10 +14,12 @@ export default async function Account() {
   if (!user) return (
     <main id="main" className="account">
       <h1>Sign <em>in.</em></h1>
-      {clientId ? <>
-        <p>Sign in to register a wallet or find profiles linked to your email.</p>
-        <GoogleLogin clientId={clientId} />
-      </> : <p>Google sign-in is currently unavailable.</p>}
+      <p>{loginEnabled
+        ? "Sign in to register a wallet or find profiles linked to your email."
+        : "Sign-in is currently unavailable."}</p>
+      {clientId && <GoogleLogin clientId={clientId} />}
+      {clientId && emailEnabled && <p className="or">or use your email</p>}
+      {emailEnabled && <EmailLogin />}
       <Link className="help" href="/">Back to the draw</Link>
     </main>
   );
@@ -33,7 +37,7 @@ export default async function Account() {
       ))}
       {!entries.length && (
         <section className="first-wallet" aria-label="Register your wallet">
-          <EntryForm signedIn googleEnabled />
+          <EntryForm signedIn loginEnabled />
         </section>
       )}
       <Logout />

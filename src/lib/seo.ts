@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const siteUrl = "https://uncert.vercel.app";
+export const siteUrl = "https://www.uncert.in";
 const image = {
   url: siteUrl + "/uncertainty.png",
   width: 1200,

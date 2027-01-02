@@ -7,16 +7,16 @@ import type { Chain, DrawState } from "@/lib/types";
 
 type Props = {
   signedIn?: boolean;
-  googleEnabled?: boolean;
+  loginEnabled?: boolean;
   onSaved?: (state: DrawState, code: string | null) => void;
 };
 
 const networks = ["bnb", "tron", "solana", "ethereum"] as const;
 const draftKey = "uncert.wallet-draft";
 
-export function EntryForm({ signedIn = false, googleEnabled = false, onSaved }: Props) {
-  const needsGoogle = googleEnabled && !signedIn;
-  const manualContact = !googleEnabled && !signedIn;
+export function EntryForm({ signedIn = false, loginEnabled = false, onSaved }: Props) {
+  const needsLogin = loginEnabled && !signedIn;
+  const manualContact = !loginEnabled && !signedIn;
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(
     null,
@@ -36,7 +36,7 @@ export function EntryForm({ signedIn = false, googleEnabled = false, onSaved }: 
     try { ref ??= referralCode(sessionStorage.getItem("uncert.invite")); } catch { /* Storage is optional. */ }
     setPending(true);
     setMessage(null);
-    function continueWithGoogle() {
+    function continueToLogin() {
       try {
         sessionStorage.setItem(draftKey, JSON.stringify({ address, chain }));
         if (ref) sessionStorage.setItem("uncert.invite", ref);
@@ -45,8 +45,8 @@ export function EntryForm({ signedIn = false, googleEnabled = false, onSaved }: 
     }
 
     try {
-      if (needsGoogle) {
-        continueWithGoogle();
+      if (needsLogin) {
+        continueToLogin();
         return;
       }
       const response = await fetch("/api/entries", {
@@ -54,8 +54,8 @@ export function EntryForm({ signedIn = false, googleEnabled = false, onSaved }: 
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...Object.fromEntries(fields), address, chain, ref }),
       });
-      if (response.status === 401 && googleEnabled) {
-        continueWithGoogle();
+      if (response.status === 401 && loginEnabled) {
+        continueToLogin();
         return;
       }
       const payload = (await response.json()) as {
@@ -132,7 +132,7 @@ export function EntryForm({ signedIn = false, googleEnabled = false, onSaved }: 
           disabled={pending}
         />
         <button type="submit" disabled={pending}>
-          {pending ? "Please wait…" : needsGoogle ? "Continue →" : "Submit address →"}
+          {pending ? "Please wait…" : needsLogin ? "Continue →" : "Submit address →"}
         </button>
       </div>
       {manualContact && (
@@ -149,7 +149,7 @@ export function EntryForm({ signedIn = false, googleEnabled = false, onSaved }: 
       )}
       <p role="alert" className="error">{message?.kind === "error" && message.text}</p>
       <p role="status" className="ok">{message?.kind === "ok" && message.text}</p>
-      <p id="address-help">{needsGoogle ? "Continue with Google to save your entry." : "Your wallet address and network will be public."}</p>
+      <p id="address-help">{needsLogin ? "Sign in to save your entry. One wallet per account." : "Your wallet address and network will be public."}</p>
     </form>
   );
 }

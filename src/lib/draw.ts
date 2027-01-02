@@ -1,4 +1,5 @@
-import { REGISTER_SQL } from "./registration";
+import { accountKey } from "./account";
+import { ACCOUNT_ENTRIES_SQL, REGISTER_SQL } from "./registration";
 import type { Contact } from "./contact";
 import { pickWinner } from "./winner";
 import { truncateAddress } from "./address";
@@ -28,11 +29,7 @@ type DrawRow = {
 };
 
 export function getEntriesByEmail(email: string) {
-  return sql<{ id: number; address: string }>(
-    `select id, address from entries where lower(email) = lower($1)
-      and not is_sample and chain in ${ACTIVE_CHAINS_SQL} order by id desc`,
-    [email],
-  );
+  return sql<{ id: number; address: string }>(ACCOUNT_ENTRIES_SQL, [accountKey(email), email]);
 }
 
 export async function getPool(id: number | null = null): Promise<PoolEntry[]> {
@@ -98,11 +95,18 @@ export async function getDrawState(): Promise<DrawState> {
 
 export async function addEntry(
   address: string, chain: Chain, normalized: string, contact: Contact, ref: string | null,
+  accountEmail: string | null,
 ): Promise<string> {
   await settleCompletedHours();
+  if (accountEmail && (await getEntriesByEmail(accountEmail)).length) throw new AccountLimitError();
   const inserted = await sql<{ referral_code: string }>(REGISTER_SQL, [
     address, normalized, chain, contact.name, contact.email, contact.phone, ref,
-  ]);
+    accountEmail && accountKey(accountEmail),
+  ]).catch((error: unknown) => {
+    // Two requests at once from one account: the unique index lets only one through.
+    if ((error as { constraint?: string }).constraint === "entries_account_key") throw new AccountLimitError();
+    throw error;
+  });
   if (!inserted.length) throw new DuplicateAddressError();
   return inserted[0].referral_code;
 }
@@ -111,6 +115,13 @@ export class DuplicateAddressError extends Error {
   constructor() {
     super("That address is already in the pool.");
     this.name = "DuplicateAddressError";
+  }
+}
+
+export class AccountLimitError extends Error {
+  constructor() {
+    super("Your account already has a wallet in the draw. Each account can enter one.");
+    this.name = "AccountLimitError";
   }
 }
 

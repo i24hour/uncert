@@ -1,8 +1,8 @@
-import { clientId, currentUser } from "@/lib/session";
+import { currentUser, loginEnabled } from "@/lib/session";
 import { referralCode } from "@/lib/referrals";
 import { inspectContact } from "@/lib/contact";
 import { inspectAddress } from "@/lib/address";
-import { addEntry, DuplicateAddressError, getDrawState } from "@/lib/draw";
+import { AccountLimitError, addEntry, DuplicateAddressError, getDrawState } from "@/lib/draw";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +31,8 @@ export async function POST(request: Request) {
 
   try {
     const user = await currentUser();
-    if (clientId && !user) {
-      return Response.json({ error: "Sign in with Google to register." }, { status: 401 });
+    if (loginEnabled && !user) {
+      return Response.json({ error: "Sign in to register." }, { status: 401 });
     }
     const details = inspectContact(user
       ? { email: user.email, name: user.name.replace(/[\p{Cc}]/gu, "").trim() || user.email.split("@")[0].slice(0, 100) }
@@ -41,11 +41,11 @@ export async function POST(request: Request) {
       return Response.json({ error: details.error }, { status: 400 });
     }
     const ref = body && typeof body === "object" && "ref" in body ? referralCode(body.ref) : null;
-    const code = await addEntry(checked.address, checked.chain, checked.normalized, details.contact, ref);
+    const code = await addEntry(checked.address, checked.chain, checked.normalized, details.contact, ref, user?.email ?? null);
     const state = await getDrawState();
     return Response.json({ ok: true, chain: checked.chain, referralCode: code, state });
   } catch (error) {
-    if (error instanceof DuplicateAddressError) {
+    if (error instanceof DuplicateAddressError || error instanceof AccountLimitError) {
       return Response.json({ error: error.message }, { status: 409 });
     }
     console.error("Entry registration failed");

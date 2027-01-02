@@ -23,9 +23,9 @@ export default function RulesPage() {
           Choose the network you use. The same address can enter only once across networks.
         </li>
         <li>
-          Your name and email are required for new entries. Phone is optional.
-          Your wallet address and network appear publicly. Your name, email and phone
-          are stored with your entry and excluded from the public lists.
+          You need to sign in to enter. Each account can enter one wallet, so choose
+          the address you want to keep. Your wallet address and network appear publicly.
+          Your name and email are stored with your entry and excluded from the public lists.
         </li>
         <li>
           The site never asks for a wallet connection, a signature, a private key, or a
@@ -38,8 +38,8 @@ export default function RulesPage() {
         </li>
         <li>Each distinct public address gets one chance per hour and can win once
           every 24 hours. After a win it sits out the next 23 draws, then rejoins
-          automatically. We do not verify identity or ownership. A person who
-          enters several addresses has several chances.</li>
+          automatically. We do not verify identity or who owns
+          an address. Entries made before the one-wallet rule stay in the pool.</li>
         <li>
           The first draw is at midnight on 5 January 2027, India time (IST). Early entries count. Draws repeat every hour on the hour. The server
           uses a secure random number generator to pick one address submitted before
