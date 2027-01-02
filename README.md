@@ -45,4 +45,4 @@ In [Google Auth Platform](https://console.cloud.google.com/auth/clients), create
 
 Vercel Production defaults to the public Uncertainty web client ID. Override it with `GOOGLE_CLIENT_ID` or set the variable to an empty string to hide sign-in. Local and preview deployments require an explicit ID to enable login. The Google Identity Services popup requires no client secret or redirect URI.
 
-The server verifies Google tokens and creates a seven-day session with an opaque HTTP-only cookie. Sign-out revokes it. Gmail and Workspace users see read-only public profiles matching their verified email. Anyone can supply an email on a guest entry, so this match must never authorize wallet changes or payouts.
+The server verifies Google tokens and creates a seven-day session with an opaque HTTP-only cookie. Sign-out revokes it. Gmail and Workspace users see read-only public profiles matching their verified email. When Google sign-in is enabled, new entries use the verified session email. Older guest entries could use any email address, so matching by email must never authorize wallet changes or payouts.

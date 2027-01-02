@@ -1,3 +1,4 @@
+import { clientId, currentUser } from "@/lib/session";
 import { referralCode } from "@/lib/referrals";
 import { inspectContact } from "@/lib/contact";
 import { inspectAddress } from "@/lib/address";
@@ -24,15 +25,21 @@ export async function POST(request: Request) {
     return Response.json({ error: checked.error }, { status: 400 });
   }
 
-  const details = inspectContact(body);
-  if ("error" in details) {
-    return Response.json({ error: details.error }, { status: 400 });
-  }
   if (process.env.VERCEL && !process.env.DATABASE_URL?.trim()) {
     return Response.json({ error: "Registration is temporarily unavailable." }, { status: 503 });
   }
 
   try {
+    const user = await currentUser();
+    if (clientId && !user) {
+      return Response.json({ error: "Sign in with Google to register." }, { status: 401 });
+    }
+    const details = inspectContact(user
+      ? { email: user.email, name: user.name.replace(/[\p{Cc}]/gu, "").trim() || user.email.split("@")[0].slice(0, 100) }
+      : body);
+    if ("error" in details) {
+      return Response.json({ error: details.error }, { status: 400 });
+    }
     const ref = body && typeof body === "object" && "ref" in body ? referralCode(body.ref) : null;
     const code = await addEntry(checked.address, checked.chain, checked.normalized, details.contact, ref);
     const state = await getDrawState();

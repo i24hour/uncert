@@ -1,4 +1,4 @@
-import { currentUser } from "@/lib/session";
+import { clientId, currentUser } from "@/lib/session";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import { DrawApp } from "@/components/draw-app";
 import { getDrawState } from "@/lib/draw";
@@ -24,7 +24,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }} />
-      <DrawApp initialState={state} signedIn={Boolean(await currentUser())} />
+      <DrawApp initialState={state} signedIn={Boolean(await currentUser())} googleEnabled={Boolean(clientId)} />
     </>
   );
 }
