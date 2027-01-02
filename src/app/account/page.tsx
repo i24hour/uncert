@@ -25,7 +25,7 @@ export default async function Account() {
       and not is_sample and chain in ${ACTIVE_CHAINS_SQL} order by id desc`, [user.email]);
   return (
     <main id="main" className="account">
-      <h1>My <em>account.</em></h1>
+      <h1 dir="auto">{user.name.trim() || user.email.split("@")[0]}</h1>
       <p>{user.email}</p>
       <h2>Profiles registered with this email</h2>
       {entries.map(entry => (
