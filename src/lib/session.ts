@@ -3,7 +3,10 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { sql } from "./db";
 
-export const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+// Google Identity Services exposes this public identifier to the browser.
+const productionClientId = "934376870482-cjg6g3mtodcg4gal44oo1gu14akt0l9f.apps.googleusercontent.com";
+export const clientId = process.env.GOOGLE_CLIENT_ID?.trim() ??
+  (process.env.VERCEL_ENV === "production" ? productionClientId : undefined);
 const secure = process.env.NODE_ENV === "production";
 export const sessionCookie = secure ? "__Host-uncert" : "uncert";
 export const cookieOptions = { secure, httpOnly: true, sameSite: "lax", path: "/" } as const;
