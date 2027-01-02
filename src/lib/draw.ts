@@ -45,6 +45,7 @@ export async function getPool(id: number | null = null): Promise<PoolEntry[]> {
 }
 
 export async function getProfile(id: number) {
+  await settleCompletedHours();
   const [entry] = await getPool(id);
   if (!entry) return null;
   const [stats] = await sql<{ wins: number; last_win: string | Date | null }>(

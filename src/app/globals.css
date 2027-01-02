@@ -56,7 +56,9 @@ button, .button {
   font-weight: 550;
   cursor: pointer;
 }
-button:hover, .button:hover { background: #bc3019; }
+/* Phones keep :hover after a tap, which left buttons red. They get :active instead. */
+@media (hover: hover) { button:hover, .button:hover { background: #bc3019; } }
+button:active, .button:active { background: #bc3019; }
 button:disabled { opacity: .7; cursor: wait; }
 #address-help, .note, summary span, details p, li span { font-size: 14px; color: var(--muted); }
 #address-help, .ok:not(:empty) { margin-top: 12px; }
@@ -221,7 +223,7 @@ code { display: block; overflow-wrap: anywhere; font: 14px "IBM Plex Mono", mono
 .account-entry { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 16px; width: 100%; }
 .account-entry:hover { border-color: var(--red); }
 .account-entry span { display: block; font-size: 14px; }
-.account > button { background: transparent; color: var(--ink); text-decoration: underline; padding: 6px; }
+.account > button:not(.button), .account > button:not(.button):hover, .account > button:not(.button):active { background: transparent; color: var(--ink); text-decoration: underline; padding: 6px; }
 @media (max-width: 560px) {
   .site-header:has(.login) { gap: 12px; }
   .site-header:has(.login) .site-nav { order: 3; width: 100%; justify-content: center; gap: 24px; }
@@ -249,4 +251,19 @@ code { display: block; overflow-wrap: anywhere; font: 14px "IBM Plex Mono", mono
 .email-login .error { color: #ac2112; }
 .email-login .ok { color: #17683c; }
 .email-links { display: flex; justify-content: center; gap: 22px; }
-.email-links button { background: none; color: var(--ink); padding: 4px; font-size: 15px; font-weight: 400; text-decoration: underline; }
+.email-links button, .email-links button:hover, .email-links button:active { background: none; color: var(--ink); padding: 4px; font-size: 15px; font-weight: 400; text-decoration: underline; }
+
+.page-loading { display: grid; justify-items: center; gap: 14px; padding: 18vh 0; color: var(--muted); }
+.page-loading svg { color: var(--red); animation: tumble 1.1s ease-in-out infinite; }
+@keyframes tumble { from { transform: rotate(-12deg); } to { transform: rotate(348deg); } }
+
+/* Takes no space, so nothing moves while a page loads. The delay hides it when the next page is instant. */
+.link-pending { position: absolute; }
+a:has(> .link-pending[data-pending]) { animation: pending .7s ease-in-out .1s infinite alternate; }
+@keyframes pending { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .page-loading svg { animation: none; }
+  a:has(> .link-pending[data-pending]) { animation: none; opacity: .6; }
+}
+
+.my-entry { display: grid; justify-items: center; gap: 14px; margin: 30px 0 34px; }
