@@ -221,8 +221,11 @@ code { display: block; overflow-wrap: anywhere; font: 14px "IBM Plex Mono", mono
 .account-entry { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 16px; width: 100%; }
 .account-entry:hover { border-color: var(--red); }
 .account-entry span { display: block; font-size: 14px; }
-.account button { background: transparent; color: var(--ink); text-decoration: underline; padding: 6px; }
+.account > button { background: transparent; color: var(--ink); text-decoration: underline; padding: 6px; }
 @media (max-width: 560px) {
   .site-header:has(.login) { gap: 12px; }
   .site-header:has(.login) .site-nav { order: 3; width: 100%; justify-content: center; gap: 24px; }
 }
+
+.first-wallet { width: 100%; min-width: 0; }
+.draw > .lede + .stats, .launch + .stats { margin-top: 32px; }

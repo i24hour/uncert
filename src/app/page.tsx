@@ -24,7 +24,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }} />
-      <DrawApp initialState={state} user={await currentUser()} />
+      <DrawApp initialState={state} signedIn={Boolean(await currentUser())} />
     </>
   );
 }

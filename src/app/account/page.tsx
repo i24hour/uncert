@@ -1,3 +1,4 @@
+import { EntryForm } from "@/components/entry-form";
 import Link from "next/link";
 import { sql } from "@/lib/db";
 import { clientId, currentUser } from "@/lib/session";
@@ -33,8 +34,12 @@ export default async function Account() {
           <span>{entry.address}</span>
         </Link>
       ))}
-      {!entries.length && <p>No entries yet.</p>}
-      <Link className="button" href="/">Add a wallet</Link>
+      {!entries.length && (
+        <details className="first-wallet">
+          <summary>Register your first wallet</summary>
+          <EntryForm user={user} />
+        </details>
+      )}
       <Logout />
     </main>
   );
