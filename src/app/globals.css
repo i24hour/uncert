@@ -229,3 +229,24 @@ code { display: block; overflow-wrap: anywhere; font: 14px "IBM Plex Mono", mono
 
 .first-wallet { width: 100%; min-width: 0; }
 .draw > .lede + .stats, .launch + .stats { margin-top: 32px; }
+
+.email-login { display: grid; gap: 14px; width: min(360px, 100%); text-align: left; }
+.email-login h2 { text-align: center; }
+.email-login label { font-size: 15px; font-weight: 500; }
+.email-login input {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 12px 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-weight: 400;
+}
+.email-login input[name="code"] { font-size: 24px; letter-spacing: .3em; text-align: center; }
+.email-login small { color: var(--muted); font-weight: 400; }
+.email-login p:empty { display: none; }
+.email-login .error { color: #ac2112; }
+.email-login .ok { color: #17683c; }
+.email-links { display: flex; justify-content: center; gap: 22px; }
+.email-links button { background: none; color: var(--ink); padding: 4px; font-size: 15px; font-weight: 400; text-decoration: underline; }

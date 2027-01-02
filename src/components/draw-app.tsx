@@ -13,10 +13,10 @@ import type { DrawState } from "@/lib/types";
 type DrawAppProps = {
   initialState: DrawState;
   signedIn: boolean;
-  googleEnabled: boolean;
+  loginEnabled: boolean;
 };
 
-export function DrawApp({ initialState, signedIn, googleEnabled }: DrawAppProps) {
+export function DrawApp({ initialState, signedIn, loginEnabled }: DrawAppProps) {
   const [state, setState] = useState(initialState);
   const [registeredCode, setRegisteredCode] = useState<string | null>(null);
   useEffect(() => {
@@ -80,7 +80,7 @@ export function DrawApp({ initialState, signedIn, googleEnabled }: DrawAppProps)
 
       {!signedIn && (
         <>
-          <EntryForm googleEnabled={googleEnabled} onSaved={(next, code) => {
+          <EntryForm loginEnabled={loginEnabled} onSaved={(next, code) => {
             setState(next);
             setRegisteredCode(code);
           }} />

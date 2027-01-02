@@ -19,12 +19,14 @@ test("backfill, direct referrals and duplicates preserve accurate totals", async
     await db.exec(`insert into entries(address, address_normalized, chain, is_sample)
       values ('a','a','solana',false),('b','b','tron',false),('c','c','bnb',true)`);
     await migrate("003_referrals.sql");
+    await migrate("004_google_sessions.sql");
+    await migrate("005_email_accounts.sql");
     const codes = (await db.query<{referral_code: string}>(
       "select referral_code from entries order by id")).rows.map(r => r.referral_code);
     assert.equal(new Set(codes).size, 3);
     const add = async (address: string, ref: string | null) =>
       (await db.query<{referral_code: string}>(REGISTER_SQL,
-        [address, address, "tron", "Test", "test@example.org", null, ref])).rows[0]?.referral_code;
+        [address, address, "tron", "Test", "test@example.org", null, ref, null])).rows[0]?.referral_code;
     const child = await add("d", codes[0]);
     assert.ok(child && referralCode(child) === child);
     assert.equal(await add("d", codes[1]), undefined);
