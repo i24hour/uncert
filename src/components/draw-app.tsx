@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FIRST_DRAW, FIRST_DRAW_MS, launchCountdown } from "@/lib/hours";
 import { ReferralPanel } from "./referral-panel";
@@ -210,7 +212,12 @@ export function DrawApp({ initialState }: DrawAppProps) {
           {!count && <p>Be the first to enter. Empty draws are skipped.</p>}
           <ul>
             {state.pool.map(entry => (
-              <li key={entry.id}><span>{chainLabel(entry.chain)}</span><code>{entry.address}</code></li>
+              <li key={entry.id}>
+                  <Link href={`/profiles/${entry.id}`} prefetch={false}>
+                    <span>{chainLabel(entry.chain)} · View profile →</span>
+                    <code>{entry.address}</code>
+                  </Link>
+                </li>
             ))}
           </ul>
         </details>

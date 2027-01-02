@@ -27,19 +27,37 @@ type DrawRow = {
   drawn_at: Date | string;
 };
 
+export async function getPool(id: number | null = null): Promise<PoolEntry[]> {
+  const poolRows = await sql<PoolRow>(
+    `select e.id, e.address, e.chain, e.is_sample, e.submitted_at,
+            r.referral_code, r.referral_count
+     from entries e join referral_totals r on r.id = e.id
+     where e.chain in ${ACTIVE_CHAINS_SQL} and ($1::int is null or e.id = $1)
+     order by e.submitted_at desc, e.id desc`,
+    [id],
+  );
+  return poolRows.map(toPoolEntry);
+}
+
+export async function getProfile(id: number) {
+  const [entry] = await getPool(id);
+  if (!entry) return null;
+  const [stats] = await sql<{ wins: number; last_win: string | Date | null }>(
+    `select count(*)::int as wins, max(drawn_at) as last_win from draws
+     where winner_entry_id = $1 and drawn_at >= $2
+       and not skipped and not is_sample and not winner_is_sample`,
+    [id, FIRST_DRAW],
+  );
+  return { entry, wins: stats.wins, lastWin: stats.last_win && asIso(stats.last_win) };
+}
+
 export async function getDrawState(): Promise<DrawState> {
   const now = new Date();
   await settleCompletedHours(now);
   const currentHourStart = roundStart(now);
   const nextDrawAt = addHours(currentHourStart, 1);
 
-  const poolRows = await sql<PoolRow>(
-    `select e.id, e.address, e.chain, e.is_sample, e.submitted_at,
-            r.referral_code, r.referral_count
-     from entries e join referral_totals r on r.id = e.id
-     where e.chain in ${ACTIVE_CHAINS_SQL}
-     order by e.submitted_at desc, e.id desc`,
-  );
+  const pool = await getPool();
   const eligible = await sql<{ count: number }>(
     `select count(*)::int as count from (${ELIGIBLE_ENTRIES_SQL}) eligible`,
     [iso(currentHourStart)],
@@ -62,7 +80,7 @@ export async function getDrawState(): Promise<DrawState> {
     now: iso(now),
     currentHourStart: iso(currentHourStart),
     nextDrawAt: iso(nextDrawAt),
-    pool: poolRows.map(toPoolEntry),
+    pool,
     eligibleCount: Number(eligible[0]?.count ?? 0),
     latestWinner: history[0] ?? null,
     history,

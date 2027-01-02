@@ -31,7 +31,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </svg>
               Uncertainty
             </Link>
-            <Link className="help" href="/rules">How it works</Link>
+            <nav className="site-nav">
+              <Link className="help" href="/profiles">Profiles</Link>
+              <Link className="help" href="/rules">How it works</Link>
+            </nav>
           </header>
           {children}
         </div>

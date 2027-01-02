@@ -203,3 +203,11 @@ code { display: block; overflow-wrap: anywhere; font: 14px "IBM Plex Mono", mono
 .ref-actions button:nth-child(2) { background: #b7351c; }
 .ref-actions button:last-child { padding: 6px; color: var(--ink); background: none; text-decoration: underline; }
 .referrals [role=status]:empty { display: none; }
+
+.site-nav { display: flex; gap: 20px; }
+.profile-link { display: inline-block; color: #ad301b; margin-bottom: 12px; }
+@media (max-width: 410px) {
+  .site-nav { gap: 10px; }
+  .site-nav a { font-size: 13px; }
+  .brand { font-size: 18px; }
+}
