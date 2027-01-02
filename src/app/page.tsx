@@ -1,7 +1,7 @@
 import { currentUser, loginEnabled } from "@/lib/session";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import { DrawApp } from "@/components/draw-app";
-import { getDrawState } from "@/lib/draw";
+import { getDrawState, getEntriesByEmail } from "@/lib/draw";
 
 export const dynamic = "force-dynamic";
 
@@ -20,11 +20,12 @@ const website = {
 };
 
 export default async function Home() {
-  const state = await getDrawState();
+  const [state, user] = await Promise.all([getDrawState(), currentUser()]);
+  const entries = user ? await getEntriesByEmail(user.email) : [];
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }} />
-      <DrawApp initialState={state} signedIn={Boolean(await currentUser())} loginEnabled={loginEnabled} />
+      <DrawApp initialState={state} signedIn={Boolean(user)} myEntryId={entries[0]?.id ?? null} loginEnabled={loginEnabled} />
     </>
   );
 }

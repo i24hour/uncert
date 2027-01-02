@@ -2,7 +2,9 @@ import { readdir, readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
-const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
+// pg already treats these modes as verify-full. Saying so keeps that behavior and silences its warning.
+const databaseUrl = (process.env.DATABASE_URL?.trim() ?? "")
+  .replace(/\bsslmode=(prefer|require|verify-ca)\b/, "sslmode=verify-full");
 const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
 const cache = globalThis as unknown as { dbPool?: pg.Pool; dbLocal?: Promise<PGlite> };
 
@@ -11,7 +13,11 @@ export async function sql<T = Record<string, unknown>>(
   params: unknown[] = [],
 ): Promise<T[]> {
   if (databaseUrl !== "") {
-    cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+    if (!cache.dbPool) {
+      cache.dbPool = new pg.Pool({ connectionString: databaseUrl, max: 5, connectionTimeoutMillis: 15_000 });
+      // Neon closes idle connections when it sleeps. Without a listener that error would stop the whole server.
+      cache.dbPool.on("error", (error) => console.warn("Idle database connection closed:", error.message));
+    }
     return (await cache.dbPool.query(text, params)).rows as T[];
   }
   const building =

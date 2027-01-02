@@ -8,15 +8,17 @@ import { ReferralPanel } from "./referral-panel";
 import { referralCode } from "@/lib/referrals";
 import { chainLabel, formatHour } from "@/lib/labels";
 import { EntryForm } from "./entry-form";
+import { LinkPending } from "./link-pending";
 import type { DrawState } from "@/lib/types";
 
 type DrawAppProps = {
   initialState: DrawState;
   signedIn: boolean;
+  myEntryId: number | null;
   loginEnabled: boolean;
 };
 
-export function DrawApp({ initialState, signedIn, loginEnabled }: DrawAppProps) {
+export function DrawApp({ initialState, signedIn, myEntryId, loginEnabled }: DrawAppProps) {
   const [state, setState] = useState(initialState);
   const [registeredCode, setRegisteredCode] = useState<string | null>(null);
   useEffect(() => {
@@ -30,21 +32,26 @@ export function DrawApp({ initialState, signedIn, loginEnabled }: DrawAppProps) 
   const drawnHour = useRef<string | null>(null);
 
   const loadState = useCallback(async () => {
-    const response = await fetch("/api/state", { cache: "no-store" });
-    if (!response.ok) return;
-    const next = (await response.json()) as DrawState;
-    setState(next);
+    try {
+      const response = await fetch("/api/state", { cache: "no-store" });
+      if (response.ok) setState((await response.json()) as DrawState);
+    } catch { /* Offline: the next refresh tries again. */ }
   }, []);
 
   useEffect(() => {
     const offset = Date.parse(state.now) - Date.now();
     const tick = window.setInterval(() => setNow(Date.now() + offset), 250);
     const refresh = window.setInterval(() => {
-      void loadState();
+      if (document.visibilityState === "visible") void loadState();
     }, 20000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void loadState();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.clearInterval(tick);
       window.clearInterval(refresh);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [loadState, state.now]);
 
@@ -76,6 +83,18 @@ export function DrawApp({ initialState, signedIn, loginEnabled }: DrawAppProps) 
             ))}
           </div>
         </section>
+      )}
+
+      {signedIn && (
+        <p className="my-entry">
+          {myEntryId ? <>
+            Your wallet is in the draw.
+            <Link className="button" href={`/profiles/${myEntryId}`}>View Player #{myEntryId}<LinkPending /></Link>
+          </> : <>
+            You have not entered yet.
+            <Link className="button" href="/account">Add your wallet<LinkPending /></Link>
+          </>}
+        </p>
       )}
 
       {!signedIn && (

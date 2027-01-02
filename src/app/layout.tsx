@@ -6,6 +6,8 @@ import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource-variable/outfit";
 import "@fontsource/ibm-plex-mono/400.css";
 import Link from "next/link";
+import { LinkPending } from "@/components/link-pending";
+import { NavLink } from "@/components/nav-link";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -30,13 +32,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <rect width="20" height="20" x="2" y="2" rx="5" fill="currentColor" />
                 {[7, 12, 17].map(n => <circle key={n} cx={n} cy={n} r="1.8" fill="white" />)}
               </svg>
-              Uncertainty
+              Uncertainty<LinkPending />
             </Link>
             <nav className="site-nav">
-              <Link className="help" href="/profiles">Profiles</Link>
-              <Link className="help" href="/rules">How it works</Link>
+              <NavLink className="help" href="/profiles">Profiles</NavLink>
+              <NavLink className="help" href="/rules">How it works</NavLink>
             </nav>
-            {loginEnabled && <Link className="button login" href="/account">{await currentUser() ? "Account" : "Sign in"}</Link>}
+            {loginEnabled && <NavLink className="button login" href="/account">
+              {/* If the database is unreachable the page itself reports it. */}
+              {await currentUser().catch(() => null) ? "Account" : "Sign in"}
+            </NavLink>}
           </header>
           {children}
         </div>
